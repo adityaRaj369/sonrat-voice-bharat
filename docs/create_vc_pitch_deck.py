@@ -31,28 +31,30 @@ def cover(c):
  c.setFillColor(GREEN);c.rect(0,0,W,H,fill=1,stroke=0);c.setFillColor(MINT);c.circle(W-.9*inch,H-.8*inch,1.55*inch,fill=1,stroke=0);c.setFillColor(CORAL);c.circle(W-1.55*inch,H-1.25*inch,.34*inch,fill=1,stroke=0)
  t(c,.78*inch,H-.85*inch,'SONRAT',14,MINT,'Helvetica-Bold');t(c,.78*inch,H-2.2*inch,'Voice support',48,colors.white,'Helvetica-Bold');t(c,.78*inch,H-2.9*inch,'for Bharat',48,MINT,'Helvetica-Bold');wrap(c,.82*inch,H-3.6*inch,"The support workflow for India's multilingual small businesses.",7.1*inch,19,colors.white,27);pill(c,.82*inch,1.08*inch,'VC / pilot brief');t(c,.82*inch,.7*inch,'English  |  Hindi  |  Hinglish',11,HexColor('#B7DCC5'))
 def problem(c):
- base(c,2,'Problem');title(c,'The problem','A voice note is not a workflow',"Customers describe real issues in calls, chats and voice messages. Small teams still have to listen, interpret, copy details and decide what happens next.")
+ base(c,2,'Problem');title(c,'The problem','Customer conversations are fragmented',"A customer may call for support, reply on WhatsApp, ask about a product or respond to a sales campaign. Small teams still have to listen, interpret, copy details and decide what happens next.")
  for x,h,b in [(.85,'Customer friction','Long forms and typing create a barrier when speaking is easier.'),(4.75,'Team friction','Context gets lost across channels and follow-up depends on memory.'),(8.65,'Business cost','Slow or missed replies reduce trust and repeat purchase.')]:
   t(c,x*inch,3.35*inch,h,16,INK,'Helvetica-Bold');wrap(c,x*inch,2.95*inch,b,3.35*inch,14,MUTED,20)
- pill(c,.85*inch,1.35*inch,'Initial wedge: multilingual SMB support')
+ pill(c,.85*inch,1.35*inch,'Sonrat thesis: one conversation layer for the business')
 def why(c):
- base(c,3,'Why now');title(c,'The timing','India is already conversational',"Voice is familiar, smartphones are widespread and local businesses increasingly sell across chat, calls and digital storefronts. The missing layer is reliable action after the conversation.")
- t(c,.9*inch,3.45*inch,'Behavior',13,CORAL,'Helvetica-Bold');wrap(c,.9*inch,3.05*inch,'People want to speak naturally, switch languages and avoid repetitive forms.',3.4*inch,17,INK,24,'Helvetica-Bold')
- t(c,4.9*inch,3.45*inch,'Workflow',13,CORAL,'Helvetica-Bold');wrap(c,4.9*inch,3.05*inch,'Owners need a support task, not another unstructured message.',3.4*inch,17,INK,24,'Helvetica-Bold')
- t(c,8.9*inch,3.45*inch,'Platform',13,CORAL,'Helvetica-Bold');wrap(c,8.9*inch,3.05*inch,'Voice, messaging and CRM integrations can share one ticket model.',3.4*inch,17,INK,24,'Helvetica-Bold')
+ base(c,3,'Why Sonrat');title(c,'Why we built Sonrat','Businesses need one system after the customer speaks',"Existing tools split telephony, inboxes, CRM and commerce. Sonrat brings the conversation, business context, action and reporting into one multi-tenant workflow.")
+ t(c,.9*inch,3.45*inch,'Customer access',13,CORAL,'Helvetica-Bold');wrap(c,.9*inch,3.05*inch,'Let customers speak naturally in their language instead of navigating a form.',3.4*inch,17,INK,24,'Helvetica-Bold')
+ t(c,4.9*inch,3.45*inch,'Business action',13,CORAL,'Helvetica-Bold');wrap(c,4.9*inch,3.05*inch,'Turn every call or message into a ticket, lead, order, callback or follow-up.',3.4*inch,17,INK,24,'Helvetica-Bold')
+ t(c,8.9*inch,3.45*inch,'Operating system',13,CORAL,'Helvetica-Bold');wrap(c,8.9*inch,3.05*inch,'Give teams one dashboard for agents, conversations, sales, support, commerce and analytics.',3.4*inch,17,INK,24,'Helvetica-Bold')
 def solution(c):
- base(c,4,'Solution');title(c,'The product','Speak once. Leave with a next step.',"Sonrat listens in the customer's chosen language, replies clearly and creates a structured ticket for the business.")
- steps=[('01','Speak','Describe the issue naturally.'),('02','Understand','Identify the support intent.'),('03','Reply','Respond in the chosen language.'),('04','Act','Record the next action.')]
+ base(c,4,'Platform');title(c,'The product','Sonrat is the conversation layer for the business',"Companies configure AI agents for sales, inbound customer support and company operations. The runtime connects each conversation to authorized business tools and structured outcomes.")
+ steps=[('01','Configure','Purpose, language, knowledge and tools.'),('02','Connect','VoiceLink calls, WhatsApp and the dashboard.'),('03','Act','Tickets, leads, carts, orders and callbacks.'),('04','Measure','Transcripts, evidence, reports and analytics.')]
  x=.85*inch
  for n,h,b in steps:t(c,x,2.45*inch,n,25,CORAL,'Helvetica-Bold');t(c,x,2.03*inch,h,17,INK,'Helvetica-Bold');wrap(c,x,1.7*inch,b,2.3*inch,12,MUTED,16);x+=3.02*inch
  c.setStrokeColor(MINT);c.setLineWidth(3);c.line(1.1*inch,3.0*inch,11.8*inch,3.0*inch)
 def product(c):
- base(c,5,'Product');title(c,'Working flow','A complete support moment in under a minute',"The prototype demonstrates the core loop without accounts, cloud services or API keys.")
- c.setFillColor(GREEN);c.roundRect(.9*inch,1.0*inch,5.25*inch,3.55*inch,18,fill=1,stroke=0);t(c,1.2*inch,4.12*inch,'CUSTOMER',10,MINT,'Helvetica-Bold');wrap(c,1.2*inch,3.65*inch,'“My order is late and I need help.”',4.35*inch,21,colors.white,28,'Helvetica-Bold');t(c,1.2*inch,2.35*inch,'Reply in English, Hindi or Hinglish',12,HexColor('#B7DCC5'))
- c.setFillColor(colors.white);c.roundRect(6.75*inch,1.0*inch,5.7*inch,3.55*inch,18,fill=1,stroke=0);t(c,7.08*inch,4.12*inch,'SUPPORT TICKET',10,CORAL,'Helvetica-Bold');t(c,7.08*inch,3.62*inch,'Order support',22,INK,'Helvetica-Bold');t(c,7.08*inch,3.12*inch,'Check order status and call back',14,MUTED);c.setStrokeColor(LINE);c.line(7.08*inch,2.58*inch,11.95*inch,2.58*inch);t(c,7.08*inch,2.18*inch,'Language',11,MUTED);t(c,10.25*inch,2.18*inch,'English',11,INK,'Helvetica-Bold');t(c,7.08*inch,1.75*inch,'Status',11,MUTED);t(c,10.25*inch,1.75*inch,'Ready for handoff',11,INK,'Helvetica-Bold')
+ base(c,5,'Built product');title(c,'What we made','One platform, four operating workflows',"The current Sonrat application combines real-time voice runtime, server-side agent policy, structured business tools and an operator dashboard.")
+ modules=[('VOICE AGENTS','Inbound support and outbound sales calls'),('SALES','Campaigns, lead qualification and reports'),('SUPPORT','AI-created tickets, assignment and resolution workflow'),('COMPANY AGENT','Catalog, cart, voice orders and customer follow-up'),('WHATSAPP','Inbox, templates and product/order messaging'),('CONTROL PLANE','Multi-tenant auth, permissions, taxonomy and analytics')]
+ x=.9*inch;y=3.75*inch
+ for i,(h,b) in enumerate(modules):
+  xx=x+(i%3)*4.05*inch; yy=y-(i//3)*1.35*inch; t(c,xx,yy,h,11,CORAL,'Helvetica-Bold');wrap(c,xx,yy-.28*inch,b,3.25*inch,13,INK,17)
 def icp(c):
- base(c,6,'Customer');title(c,'Beachhead','The first buyer is a small support team',"Start with businesses where every missed message has a visible cost and the owner can approve a workflow change quickly.")
- for x,h,b in [(.9,'Local retail','Orders, delivery and returns across phone and chat.'),(4.85,'Services','Appointments, status updates and repeat questions.'),(8.8,'Online sellers','A growing message load without a dedicated support desk.')]:
+ base(c,6,'Customer');title(c,'Customer and buyer','The first buyer is a growing SMB with a conversation load',"Start where the owner feels the pain directly and can approve a workflow change quickly.")
+ for x,h,b in [(.9,'Retail and D2C','Orders, delivery, returns and product questions across phone and chat.'),(4.85,'Service businesses','Appointments, status updates and repeat questions that need follow-up.'),(8.8,'Support-led teams','A growing message load without a dedicated operations system.')]:
   t(c,x*inch,3.35*inch,h,17,INK,'Helvetica-Bold');wrap(c,x*inch,2.95*inch,b,3.3*inch,14,MUTED,20)
  pill(c,.9*inch,1.25*inch,'Pilot target: 5-10 businesses')
 def market(c):
@@ -75,8 +77,8 @@ def moat(c):
  for x,h,b in [(.9,'Language context','Customer language, intent and history stay attached to the ticket.'),(4.85,'Action data','Next actions and outcomes improve routing and follow-up.'),(8.8,'Workflow fit','Vertical templates and integrations make switching costly.')]:
   t(c,x*inch,3.35*inch,h,17,INK,'Helvetica-Bold');wrap(c,x*inch,2.92*inch,b,3.3*inch,14,MUTED,20)
 def roadmap(c):
- base(c,11,'Execution');title(c,'Milestones','Reliability before breadth',"The roadmap protects the core user experience while adding integrations only when the voice-to-ticket loop is reliable.")
- items=[('Now','Prototype','Secret-free demo and repeatable Docker start.'),('0-90 days','Pilot','5-10 businesses, workflow and pricing validation.'),('3-6 months','Integrate','Secure server-side AI, WhatsApp and telephony.'),('6-12 months','Scale','More languages, analytics and human handoff controls.')];x=.88*inch
+ base(c,11,'Execution');title(c,'Milestones','From working platform to repeatable business',"The foundation is built. The next proof point is not more features; it is repeatable customer value and paid retention.")
+ items=[('Built','Platform','Voice runtime, agents, support, sales, commerce, WhatsApp and dashboard source.'),('0-90 days','Pilot','5-10 businesses, workflow and pricing validation.'),('3-6 months','Integrate','Secure provider rollout, channel reliability and human handoff.'),('6-12 months','Scale','More languages, analytics, vertical playbooks and distribution.')];x=.88*inch
  for n,h,b in items:c.setFillColor(MINT if n=='Now' else colors.white);c.roundRect(x,1.2*inch,2.78*inch,3.1*inch,14,fill=1,stroke=0);t(c,x+.2*inch,3.78*inch,n,11,CORAL,'Helvetica-Bold');t(c,x+.2*inch,3.28*inch,h,16,INK,'Helvetica-Bold');wrap(c,x+.2*inch,2.85*inch,b,2.25*inch,12,MUTED,17);x+=3.0*inch
 def ask(c):
  base(c,12,'The ask');title(c,'Pilot and funding','Help us make support conversations actionable',"We are looking for pilot businesses, design partners and early funding to validate the wedge before expanding channels and vertical workflows.")
