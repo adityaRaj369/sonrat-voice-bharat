@@ -1,0 +1,1651 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  OWNER
+  ADMIN
+  MANAGER
+  AGENT_MANAGER
+  ANALYST
+  MEMBER
+}
+
+enum PlatformRole {
+  NONE
+  SUPPORT
+  SUPER_ADMIN
+}
+
+enum AuthProvider {
+  PASSWORD
+  GOOGLE
+}
+
+enum AgentStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum AgentVersionStatus {
+  ACTIVE
+  SUPERSEDED
+  DRAFT
+}
+
+enum CampaignStatus {
+  DRAFT
+  SCHEDULED
+  RUNNING
+  PAUSED
+  COMPLETED
+  CANCELLED
+  FAILED
+}
+
+enum CallStatus {
+  QUEUED
+  INITIATING
+  RINGING
+  CONNECTED
+  AI_ACTIVE
+  HUMAN_HANDOFF
+  COMPLETED
+  NO_ANSWER
+  BUSY
+  FAILED
+  CANCELLED
+  RETRY_SCHEDULED
+}
+
+enum CallDirection {
+  INBOUND
+  OUTBOUND
+}
+
+enum CallOutcome {
+  INTERESTED
+  NOT_INTERESTED
+  CALLBACK_REQUESTED
+  APPOINTMENT_BOOKED
+  CONVERTED
+  WRONG_NUMBER
+  NO_ANSWER
+  BUSY
+  FAILED
+  HUMAN_HANDOFF
+  DO_NOT_CALL
+}
+
+enum ContactCallability {
+  callable
+  do_not_call
+  blocked
+  invalid
+  consent_required
+}
+
+enum ImportStatus {
+  UPLOADED
+  VALIDATING
+  PREVIEW_READY
+  COMMITTING
+  COMPLETED
+  FAILED
+}
+
+enum JobStatus {
+  PENDING
+  ACTIVE
+  COMPLETED
+  FAILED
+  DEAD_LETTER
+  CANCELLED
+}
+
+enum TelephonyProvisioningStatus {
+  NOT_REQUESTED
+  PENDING
+  APPLYING
+  ACTIVE
+  ACTION_REQUIRED
+  FAILED
+  SUSPENDED
+}
+
+model Organization {
+  id                   String    @id @default(uuid()) @db.Uuid
+  name                 String
+  slug                 String    @unique
+  primaryEmailDomain   String?
+  allowedEmailDomains  String[]  @default([])
+  website              String?
+  timezone             String    @default("UTC")
+  maxConcurrentCalls   Int       @default(10)
+  callingPlan          String    @default("STARTER")
+  reservedInboundCalls Int       @default(0)
+  maxOutboundCps       Int       @default(1)
+  // Provider selection is organisation-scoped. VoiceLink is the production carrier.
+  telephonyProvider    String    @default("voicelink")
+  featureFlags         Json      @default("{}")
+  retentionDays        Int       @default(365)
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+  deletedAt            DateTime?
+  bannedAt             DateTime?
+  banReason            String?
+
+  members               OrganizationMember[]
+  roles                 OrganizationRole[]
+  rolePermissions       OrganizationRolePermission[]
+  entitlements          OrganizationEntitlement[]
+  taxonomyCatalogs      TaxonomyCatalog[]
+  taxonomyTerms         TaxonomyTerm[]
+  invitations           OrganizationInvitation[]
+  agents                Agent[]
+  contacts              Contact[]
+  contactImports        ContactImport[]
+  campaigns             Campaign[]
+  phoneNumbers          PhoneNumber[]
+  calls                 Call[]
+  leads                 Lead[]
+  appointments          Appointment[]
+  auditLogs             AuditLog[]
+  usageRecords          UsageRecord[]
+  notifications         Notification[]
+  webhookEvents         WebhookEvent[]
+  idempotencyKeys       IdempotencyKey[]
+  outboxEvents          OutboxEvent[]
+  toolExecutions        ToolExecution[]
+  agentFlows            AgentFlow[]
+  supportTickets        SupportTicket[]
+  humanFollowUps        HumanFollowUp[]
+  contactAgentLanguages ContactAgentLanguagePreference[]
+  companyProducts       CompanyProduct[]
+  companyOrders         CompanyOrder[]
+  voiceLinkAccount      VoiceLinkAccount?
+  voiceLinkOperations   VoiceLinkOperation[]
+  voiceLinkCharges      VoiceLinkCharge[]
+  voiceLinkAllocations  VoiceLinkChannelAllocation[]
+  voiceLinkWalletLedger VoiceLinkWalletLedger[]
+  voiceLinkReconciliations VoiceLinkReconciliation[]
+  subscription          OrganizationSubscription?
+  platformPayments      PlatformPayment[]
+  creditAccount         CreditAccount?
+  creditLots            CreditLot[]
+  creditLedger          CreditLedgerEntry[]
+  creditReservations    CreditReservation[]
+  ratedUsage            RatedUsage[]
+  whatsappConnection    WhatsAppConnection?
+  whatsappConversations WhatsAppConversation[]
+  whatsappMessages      WhatsAppMessage[]
+  whatsappOptIns        WhatsAppOptIn[]
+  whatsappTemplates     WhatsAppTemplate[]
+
+  @@index([createdAt])
+}
+
+// Additive integration records. Existing organisation, number and call history is preserved.
+model VoiceLinkAccount {
+  id                   String       @id @default(uuid()) @db.Uuid
+  organizationId       String       @unique @db.Uuid
+  providerClientId     Int?         @unique
+  providerUsername     String?
+  state                String       @default("NOT_STARTED")
+  kycComplete          Boolean      @default(false)
+  kycProgress          Json         @default("{}")
+  complianceVersion    String?
+  complianceAcceptedAt DateTime?
+  complianceAcceptedBy String?      @db.Uuid
+  suspendedAt          DateTime?
+  suspendedReason      String?
+  balance              Decimal?     @db.Decimal(18, 2)
+  balanceSyncedAt      DateTime?
+  allocatedChannels    Int          @default(0)
+  desiredChannels      Int          @default(0)
+  allocatedCps         Int          @default(1)
+  capacitySyncedAt     DateTime?
+  provisioningStatus   TelephonyProvisioningStatus @default(NOT_REQUESTED)
+  provisioningError    String?
+  provisioningVersion Int          @default(0)
+  provisionedAt        DateTime?
+  currency             String       @default("INR")
+  lastSyncedAt         DateTime?
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+  organization         Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  complianceActor      User?        @relation(fields: [complianceAcceptedBy], references: [id], onDelete: SetNull)
+}
+
+model VoiceLinkChannelAllocation {
+  id                 String       @id @default(uuid()) @db.Uuid
+  organizationId     String       @db.Uuid
+  subscriptionId     String?      @db.Uuid
+  operationKey       String
+  reason             String
+  requestedChannels  Int
+  previousChannels   Int
+  appliedChannels    Int?
+  providerPurchaseId Int?
+  providerSnapshot   Json         @default("{}")
+  status             TelephonyProvisioningStatus @default(PENDING)
+  errorCode          String?
+  errorMessage       String?
+  requestedAt        DateTime     @default(now())
+  appliedAt          DateTime?
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+  organization       Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  subscription       OrganizationSubscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+
+  @@unique([organizationId, operationKey])
+  @@index([organizationId, requestedAt])
+  @@index([status, requestedAt])
+  @@index([providerPurchaseId])
+}
+
+model VoiceLinkWalletLedger {
+  id                 String       @id @default(uuid()) @db.Uuid
+  organizationId     String       @db.Uuid
+  actorUserId        String?      @db.Uuid
+  operationKey       String
+  kind               String
+  amount              Decimal      @db.Decimal(18, 2)
+  previousBalance     Decimal?     @db.Decimal(18, 2)
+  resultingBalance    Decimal?     @db.Decimal(18, 2)
+  currency            String       @default("INR")
+  reason              String
+  providerReference   String?
+  status              String       @default("PENDING")
+  metadata            Json         @default("{}")
+  createdAt           DateTime     @default(now())
+  completedAt         DateTime?
+  organization       Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  actor              User?        @relation("VoiceLinkWalletAdjustmentActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@unique([organizationId, operationKey])
+  @@index([organizationId, createdAt])
+  @@index([status, createdAt])
+}
+
+model VoiceLinkReconciliation {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  kind           String
+  status         String
+  expected       Json         @default("{}")
+  actual         Json         @default("{}")
+  differences    Json         @default("[]")
+  errorMessage   String?
+  checkedAt      DateTime     @default(now())
+  repairedAt     DateTime?
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, checkedAt])
+  @@index([status, checkedAt])
+}
+
+model VoiceLinkOperation {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  key            String
+  kind           String
+  state          String       @default("PENDING")
+  result         Json         @default("{}")
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@unique([organizationId, key])
+  @@index([state, createdAt])
+}
+
+model VoiceLinkCharge {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  callId         String       @unique @db.Uuid
+  providerCallId String
+  amount         Decimal      @db.Decimal(18, 6)
+  currency       String       @default("INR")
+  talkSeconds    Int
+  finalizedAt    DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  call           Call         @relation(fields: [callId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, finalizedAt])
+}
+
+enum AuthTokenType {
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+}
+
+model AuthToken {
+  id         String        @id @default(uuid()) @db.Uuid
+  userId     String        @db.Uuid
+  type       AuthTokenType
+  tokenHash  String        @unique
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime      @default(now())
+  attempts   Int           @default(0)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type, expiresAt])
+}
+
+model User {
+  id              String       @id @default(uuid()) @db.Uuid
+  email           String       @unique
+  passwordHash    String?
+  name            String
+  platformRole    PlatformRole @default(NONE)
+  emailVerifiedAt DateTime?
+  username        String?      @unique
+  lastLoginAt     DateTime?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  deletedAt       DateTime?
+
+  memberships                    OrganizationMember[]
+  sessions                       Session[]
+  identities                     UserIdentity[]
+  sentInvitations                OrganizationInvitation[] @relation("InvitationInviter")
+  auditLogs                      AuditLog[]
+  notifications                  Notification[]
+  workspaceState                 UserWorkspaceState?
+  authTokens                     AuthToken[]
+  voiceLinkComplianceAcceptances VoiceLinkAccount[]
+  recordedPlatformPayments       PlatformPayment[]        @relation("PlatformPaymentRecorder")
+  voiceLinkWalletAdjustments     VoiceLinkWalletLedger[]   @relation("VoiceLinkWalletAdjustmentActor")
+  legalAcceptances               UserLegalAcceptance[]
+
+  @@index([email])
+}
+
+model UserLegalAcceptance {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @db.Uuid
+  document   String
+  version    String
+  acceptedAt DateTime @default(now())
+  ipAddress  String?
+  userAgent  String?
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, document, version])
+  @@index([document, version, acceptedAt])
+}
+
+model UserIdentity {
+  id             String       @id @default(uuid()) @db.Uuid
+  userId         String       @db.Uuid
+  provider       AuthProvider
+  providerUserId String
+  email          String
+  emailVerified  Boolean      @default(false)
+  profile        Json         @default("{}")
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerUserId])
+  @@index([userId])
+  @@index([email])
+}
+
+model UserWorkspaceState {
+  id             String   @id @default(uuid()) @db.Uuid
+  userId         String   @unique @db.Uuid
+  pinnedServices Json     @default("[]")
+  recentServices Json     @default("[]")
+  bookmarks      Json     @default("[]")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Session {
+  id             String   @id @default(uuid()) @db.Uuid
+  userId         String   @db.Uuid
+  tokenHash      String   @unique
+  organizationId String?  @db.Uuid
+  expiresAt      DateTime
+  ipAddress      String?
+  userAgent      String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model OrganizationMember {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @db.Uuid
+  userId         String   @db.Uuid
+  role           Role     @default(MEMBER)
+  roleIds        String[] @default([])
+  isApproved     Boolean  @default(true)
+  isBlocked      Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, userId])
+  @@index([userId])
+}
+
+model OrganizationRole {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @db.Uuid
+  key            String
+  name           String
+  description    String   @default("")
+  isSystem       Boolean  @default(false)
+  isAssignable   Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization                 @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  permissions  OrganizationRolePermission[]
+
+  @@unique([organizationId, key])
+  @@index([organizationId, name])
+}
+
+model OrganizationRolePermission {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @db.Uuid
+  roleId         String   @db.Uuid
+  permissionKey  String
+  allowed        Boolean  @default(false)
+  updatedAt      DateTime @updatedAt
+  createdAt      DateTime @default(now())
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  role         OrganizationRole @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, permissionKey])
+  @@index([organizationId, permissionKey])
+}
+
+model OrganizationEntitlement {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @db.Uuid
+  permissionKey  String
+  enabled        Boolean  @default(true)
+  source         String   @default("platform")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, permissionKey])
+  @@index([organizationId, enabled])
+}
+
+model OrganizationInvitation {
+  id             String    @id @default(uuid()) @db.Uuid
+  organizationId String    @db.Uuid
+  email          String
+  roleIds        String[]  @default([])
+  tokenHash      String    @unique
+  invitedById    String?   @db.Uuid
+  acceptedAt     DateTime?
+  expiresAt      DateTime
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  invitedBy    User?        @relation("InvitationInviter", fields: [invitedById], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, email])
+  @@index([expiresAt])
+}
+
+model TaxonomyCatalog {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @db.Uuid
+  title          String
+  description    String   @default("")
+  catalogKey     String
+  internalId     String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  terms        TaxonomyTerm[]
+
+  @@unique([organizationId, catalogKey])
+  @@index([organizationId, title])
+}
+
+model TaxonomyTerm {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @db.Uuid
+  catalogId      String   @db.Uuid
+  label          String
+  description    String   @default("")
+  key            String?
+  pairs          Json     @default("[]")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  catalog      TaxonomyCatalog @relation(fields: [catalogId], references: [id], onDelete: Cascade)
+
+  @@unique([catalogId, key])
+  @@index([organizationId, catalogId])
+}
+
+model Agent {
+  id              String      @id @default(uuid()) @db.Uuid
+  organizationId  String      @db.Uuid
+  name            String
+  description     String?
+  status          AgentStatus @default(DRAFT)
+  draftConfig     Json        @default("{}")
+  activeVersionId String?     @db.Uuid
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  deletedAt       DateTime?
+
+  organization        Organization                     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  versions            AgentVersion[]
+  campaigns           Campaign[]
+  calls               Call[]
+  phoneNumbers        PhoneNumber[]
+  companyProducts     CompanyProduct[]
+  companyOrders       CompanyOrder[]
+  languagePreferences ContactAgentLanguagePreference[]
+
+  @@index([organizationId, status])
+  @@index([organizationId, createdAt])
+}
+
+model AgentVersion {
+  id             String             @id @default(uuid()) @db.Uuid
+  organizationId String             @db.Uuid
+  agentId        String             @db.Uuid
+  versionNumber  Int
+  status         AgentVersionStatus @default(DRAFT)
+  config         Json
+  systemPrompt   String
+  publishedAt    DateTime?
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  agent     Agent      @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  campaigns Campaign[]
+  calls     Call[]
+
+  @@unique([agentId, versionNumber])
+  @@index([organizationId, agentId])
+}
+
+model AgentFlow {
+  id              String      @id @default(uuid()) @db.Uuid
+  organizationId  String      @db.Uuid
+  name            String
+  description     String?
+  status          AgentStatus @default(DRAFT)
+  draftGraph      Json        @default("{\"nodes\":[],\"edges\":[]}")
+  activeVersionId String?     @db.Uuid
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  deletedAt       DateTime?
+
+  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  versions     AgentFlowVersion[]
+
+  @@index([organizationId, status])
+  @@index([organizationId, createdAt])
+}
+
+model AgentFlowVersion {
+  id             String             @id @default(uuid()) @db.Uuid
+  organizationId String             @db.Uuid
+  flowId         String             @db.Uuid
+  versionNumber  Int
+  status         AgentVersionStatus @default(DRAFT)
+  graph          Json
+  publishedAt    DateTime?
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  flow AgentFlow @relation(fields: [flowId], references: [id], onDelete: Cascade)
+
+  @@unique([flowId, versionNumber])
+  @@index([organizationId, flowId])
+}
+
+model Contact {
+  id              String             @id @default(uuid()) @db.Uuid
+  organizationId  String             @db.Uuid
+  name            String
+  rawPhone        String
+  normalizedPhone String?
+  countryCode     String?
+  email           String?
+  company         String?
+  tags            String[]           @default([])
+  customFields    Json               @default("{}")
+  leadStatus      String?
+  notes           String?
+  source          String?
+  timezone        String?
+  callability     ContactCallability @default(callable)
+  lastCalledAt    DateTime?
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  deletedAt       DateTime?
+
+  organization          Organization                     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  campaignContacts      CampaignContact[]
+  calls                 Call[]
+  leads                 Lead[]
+  appointments          Appointment[]
+  companyOrders         CompanyOrder[]
+  supportTickets        SupportTicket[]
+  languagePreferences   ContactAgentLanguagePreference[]
+  whatsappConversations WhatsAppConversation[]
+
+  @@unique([organizationId, normalizedPhone])
+  @@index([organizationId, normalizedPhone])
+  @@index([organizationId, createdAt])
+  @@index([organizationId, callability])
+}
+
+model SupportTicket {
+  id                 String               @id @default(uuid()) @db.Uuid
+  organizationId     String               @db.Uuid
+  contactId          String?              @db.Uuid
+  callId             String?              @db.Uuid
+  subject            String
+  description        String
+  category           String               @default("general")
+  subcategory        String?
+  priority           String               @default("normal")
+  severity           String               @default("normal")
+  status             String               @default("new")
+  assigneeUserId     String?              @db.Uuid
+  resolution         String?
+  expectedResolution String?
+  aiSummary          String?
+  transcriptSnapshot Json                 @default("[]")
+  complaintAt        DateTime?
+  followUpRequired   Boolean              @default(false)
+  followUpStatus     String               @default("not_required")
+  dueAt              DateTime?
+  revision           Int                  @default(1)
+  idempotencyKey     String
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+  organization       Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  contact            Contact?             @relation(fields: [contactId], references: [id])
+  call               Call?                @relation(fields: [callId], references: [id])
+  events             SupportTicketEvent[]
+  followUps          HumanFollowUp[]
+
+  @@unique([organizationId, idempotencyKey])
+  @@index([organizationId, status, createdAt])
+  @@index([organizationId, contactId])
+}
+
+model HumanFollowUp {
+  id                 String    @id @default(uuid()) @db.Uuid
+  organizationId     String    @db.Uuid
+  ticketId           String    @db.Uuid
+  authorizedByUserId String    @db.Uuid
+  action             String
+  notes              String?
+  scheduledAt        DateTime?
+  status             String    @default("authorized")
+  completedAt        DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  ticket       SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, status, createdAt])
+  @@index([ticketId, createdAt])
+}
+
+model ContactAgentLanguagePreference {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @db.Uuid
+  contactId      String   @db.Uuid
+  agentId        String   @db.Uuid
+  language       String
+  source         String   @default("explicit_caller_request")
+  lastCallId     String?  @db.Uuid
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  contact      Contact      @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  agent        Agent        @relation(fields: [agentId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, contactId, agentId])
+  @@index([organizationId, agentId, language])
+}
+
+model SupportTicketEvent {
+  id          String        @id @default(uuid()) @db.Uuid
+  ticketId    String        @db.Uuid
+  actorUserId String?       @db.Uuid
+  type        String
+  body        String
+  createdAt   DateTime      @default(now())
+  ticket      SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId, createdAt])
+}
+
+model CompanyProduct {
+  id              String   @id @default(uuid()) @db.Uuid
+  organizationId  String   @db.Uuid
+  agentId         String?  @db.Uuid
+  sku             String
+  name            String
+  category        String   @default("general")
+  description     String?
+  priceMinor      Int      @default(0)
+  currency        String   @default("INR")
+  stock           Int      @default(0)
+  imageUrl        String?
+  imageStorageKey String?
+  isActive        Boolean  @default(true)
+  metadata        Json     @default("{}")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  agent        Agent?             @relation(fields: [agentId], references: [id], onDelete: SetNull)
+  orderItems   CompanyOrderItem[]
+
+  @@unique([organizationId, sku])
+  @@index([organizationId, agentId])
+  @@index([organizationId, isActive])
+  @@index([organizationId, category])
+}
+
+model CompanyOrder {
+  id                  String   @id @default(uuid()) @db.Uuid
+  organizationId      String   @db.Uuid
+  agentId             String?  @db.Uuid
+  contactId           String?  @db.Uuid
+  callId              String?  @db.Uuid
+  status              String   @default("cart")
+  customerName        String?
+  customerPhone       String?
+  customerPhoneDigits String?
+  deliveryAddress     String?
+  paymentMethod       String?
+  totalMinor          Int      @default(0)
+  currency            String   @default("INR")
+  notes               String?
+  metadata            Json     @default("{}")
+  idempotencyKey      String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  agent        Agent?             @relation(fields: [agentId], references: [id], onDelete: SetNull)
+  contact      Contact?           @relation(fields: [contactId], references: [id])
+  call         Call?              @relation(fields: [callId], references: [id])
+  items        CompanyOrderItem[]
+
+  @@unique([organizationId, idempotencyKey])
+  @@index([organizationId, status, createdAt])
+  @@index([organizationId, contactId])
+  @@index([organizationId, customerPhoneDigits, createdAt])
+  @@index([organizationId, callId])
+  @@index([organizationId, agentId])
+}
+
+model CompanyOrderItem {
+  id        String   @id @default(uuid()) @db.Uuid
+  orderId   String   @db.Uuid
+  productId String?  @db.Uuid
+  sku       String
+  name      String
+  quantity  Int      @default(1)
+  unitMinor Int      @default(0)
+  currency  String   @default("INR")
+  metadata  Json     @default("{}")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  order   CompanyOrder    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product CompanyProduct? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@unique([orderId, sku])
+  @@index([orderId])
+}
+
+model ContactImport {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  fileName       String
+  objectKey      String
+  contentType    String
+  status         ImportStatus @default(UPLOADED)
+  totalRows      Int          @default(0)
+  validRows      Int          @default(0)
+  invalidRows    Int          @default(0)
+  columnMapping  Json         @default("{}")
+  errorReportKey String?
+  summary        Json         @default("{}")
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  rows         ContactImportRow[]
+
+  @@index([organizationId, status])
+}
+
+model ContactImportRow {
+  id             String   @id @default(uuid()) @db.Uuid
+  importId       String   @db.Uuid
+  rowNumber      Int
+  rawData        Json
+  normalizedData Json?
+  errors         String[] @default([])
+  isValid        Boolean  @default(false)
+  committed      Boolean  @default(false)
+  createdAt      DateTime @default(now())
+
+  import ContactImport @relation(fields: [importId], references: [id], onDelete: Cascade)
+
+  @@unique([importId, rowNumber])
+  @@index([importId, isValid])
+}
+
+model Campaign {
+  id                           String         @id @default(uuid()) @db.Uuid
+  organizationId               String         @db.Uuid
+  name                         String
+  description                  String?
+  agentId                      String         @db.Uuid
+  agentVersionId               String?        @db.Uuid
+  phoneNumberId                String?        @db.Uuid
+  status                       CampaignStatus @default(DRAFT)
+  objective                    String
+  salesInstructions            String?
+  campaignInstructions         String?
+  whatsappFollowUpEnabled      Boolean        @default(false)
+  whatsappFollowUpMessage      String?
+  whatsappProductIds           String[]       @default([])
+  whatsappIncludeProductImages Boolean        @default(true)
+  callingHoursStart            String         @default("09:00")
+  callingHoursEnd              String         @default("18:00")
+  timezone                     String         @default("UTC")
+  language                     String         @default("en")
+  maxAttempts                  Int            @default(1)
+  retryDelayMinutes            Int            @default(60)
+  concurrencyLimit             Int            @default(1)
+  callTimeoutSeconds           Int            @default(600)
+  callbackBehavior             String?
+  priority                     Int            @default(5)
+  startAt                      DateTime?
+  endAt                        DateTime?
+  metrics                      Json           @default("{}")
+  createdAt                    DateTime       @default(now())
+  updatedAt                    DateTime       @updatedAt
+  deletedAt                    DateTime?
+
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  agent        Agent             @relation(fields: [agentId], references: [id])
+  agentVersion AgentVersion?     @relation(fields: [agentVersionId], references: [id])
+  phoneNumber  PhoneNumber?      @relation(fields: [phoneNumberId], references: [id])
+  contacts     CampaignContact[]
+  calls        Call[]
+
+  @@index([organizationId, status])
+  @@index([organizationId, createdAt])
+}
+
+model CampaignContact {
+  id            String     @id @default(uuid()) @db.Uuid
+  campaignId    String     @db.Uuid
+  contactId     String     @db.Uuid
+  status        CallStatus @default(QUEUED)
+  attemptCount  Int        @default(0)
+  nextAttemptAt DateTime?
+  lastCallId    String?    @db.Uuid
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  contact  Contact  @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, contactId])
+  @@index([campaignId, status])
+  @@index([nextAttemptAt])
+}
+
+model PhoneNumber {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @db.Uuid
+  provider       String   @default("voicelink")
+  e164           String
+  displayName    String?
+  inboundAgentId String?  @db.Uuid
+  isActive       Boolean  @default(true)
+  metadata       Json     @default("{}")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  inboundAgent Agent?       @relation(fields: [inboundAgentId], references: [id])
+  campaigns    Campaign[]
+  calls        Call[]
+
+  @@unique([organizationId, e164])
+  @@unique([provider, e164])
+  @@index([e164])
+}
+
+model Call {
+  id                  String        @id @default(uuid()) @db.Uuid
+  organizationId      String        @db.Uuid
+  campaignId          String?       @db.Uuid
+  contactId           String?       @db.Uuid
+  agentId             String        @db.Uuid
+  agentVersionId      String        @db.Uuid
+  phoneNumberId       String?       @db.Uuid
+  provider            String
+  providerCallId      String?
+  direction           CallDirection
+  status              CallStatus    @default(QUEUED)
+  startedAt           DateTime?
+  connectedAt         DateTime?
+  endedAt             DateTime?
+  durationSeconds     Int?
+  language            String?
+  outcome             CallOutcome?
+  failureReason       String?
+  recordingReference  String?
+  transcriptReference String?
+  metadata            Json          @default("{}")
+  idempotencyKey      String?
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  organization    Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  campaign        Campaign?          @relation(fields: [campaignId], references: [id])
+  contact         Contact?           @relation(fields: [contactId], references: [id])
+  agent           Agent              @relation(fields: [agentId], references: [id])
+  agentVersion    AgentVersion       @relation(fields: [agentVersionId], references: [id])
+  phoneNumber     PhoneNumber?       @relation(fields: [phoneNumberId], references: [id])
+  events          CallEvent[]
+  sessions        CallSession[]
+  conversation    Conversation?
+  outcomeRecord   CallOutcomeRecord?
+  leads           Lead[]
+  appointments    Appointment[]
+  toolExecutions  ToolExecution[]
+  usageRecords    UsageRecord[]
+  companyOrders   CompanyOrder[]
+  supportTickets  SupportTicket[]
+  voiceLinkCharge VoiceLinkCharge?
+  creditReservation CreditReservation?
+  ratedUsage        RatedUsage?
+  creditLedger      CreditLedgerEntry[]
+
+  @@unique([organizationId, idempotencyKey])
+  @@index([organizationId, status])
+  @@index([organizationId, createdAt])
+  @@index([campaignId])
+  @@index([providerCallId])
+  @@index([agentId])
+}
+
+model CallEvent {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @db.Uuid
+  callId         String   @db.Uuid
+  type           String
+  payload        Json     @default("{}")
+  createdAt      DateTime @default(now())
+
+  call Call @relation(fields: [callId], references: [id], onDelete: Cascade)
+
+  @@index([callId, createdAt])
+  @@index([organizationId, type])
+}
+
+model CallSession {
+  id                   String    @id @default(uuid()) @db.Uuid
+  organizationId       String    @db.Uuid
+  callId               String    @db.Uuid
+  providerSessionId    String?
+  geminiSessionId      String?
+  resumptionToken      String?
+  conversationLanguage String?
+  detectedLanguage     String?
+  languageHistory      Json      @default("[]")
+  status               String    @default("active")
+  startedAt            DateTime  @default(now())
+  endedAt              DateTime?
+  metadata             Json      @default("{}")
+
+  call Call @relation(fields: [callId], references: [id], onDelete: Cascade)
+
+  @@index([callId])
+  @@index([organizationId, status])
+}
+
+model Conversation {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @db.Uuid
+  callId         String   @unique @db.Uuid
+  language       String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  call        Call                  @relation(fields: [callId], references: [id], onDelete: Cascade)
+  messages    ConversationMessage[]
+  transcripts CallTranscript[]
+
+  @@index([organizationId])
+}
+
+model ConversationMessage {
+  id               String   @id @default(uuid()) @db.Uuid
+  conversationId   String   @db.Uuid
+  role             String
+  content          String
+  language         String?
+  toolCallId       String?
+  providerMetadata Json     @default("{}")
+  createdAt        DateTime @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+}
+
+model CallTranscript {
+  id             String   @id @default(uuid()) @db.Uuid
+  conversationId String   @db.Uuid
+  fullText       String
+  segments       Json     @default("[]")
+  createdAt      DateTime @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId])
+}
+
+model CallRecording {
+  id              String    @id @default(uuid()) @db.Uuid
+  organizationId  String    @db.Uuid
+  callId          String    @db.Uuid
+  objectKey       String
+  durationSeconds Int?
+  contentType     String
+  retentionUntil  DateTime?
+  createdAt       DateTime  @default(now())
+
+  @@index([organizationId, callId])
+}
+
+model CallOutcomeRecord {
+  id                  String      @id @default(uuid()) @db.Uuid
+  organizationId      String      @db.Uuid
+  callId              String      @unique @db.Uuid
+  outcome             CallOutcome
+  summary             String?
+  intent              String?
+  sentiment           String?
+  leadStatus          String?
+  interestLevel       String?
+  nextAction          String?
+  callbackRequired    Boolean     @default(false)
+  appointmentRequired Boolean     @default(false)
+  humanHandoff        Boolean     @default(false)
+  productsDiscussed   String[]    @default([])
+  objections          String[]    @default([])
+  customerQuestions   String[]    @default([])
+  language            String?
+  metadata            Json        @default("{}")
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+
+  call Call @relation(fields: [callId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, outcome])
+}
+
+model Lead {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @db.Uuid
+  contactId      String?  @db.Uuid
+  callId         String?  @db.Uuid
+  status         String   @default("new")
+  interestLevel  String?
+  notes          String?
+  metadata       Json     @default("{}")
+  idempotencyKey String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  contact      Contact?     @relation(fields: [contactId], references: [id])
+  call         Call?        @relation(fields: [callId], references: [id])
+
+  @@unique([organizationId, idempotencyKey])
+  @@index([organizationId, status])
+}
+
+model Appointment {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @db.Uuid
+  contactId      String?  @db.Uuid
+  callId         String?  @db.Uuid
+  scheduledAt    DateTime
+  timezone       String   @default("UTC")
+  status         String   @default("scheduled")
+  notes          String?
+  idempotencyKey String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  contact      Contact?     @relation(fields: [contactId], references: [id])
+  call         Call?        @relation(fields: [callId], references: [id])
+
+  @@unique([organizationId, idempotencyKey])
+  @@index([organizationId, scheduledAt])
+}
+
+model ToolExecution {
+  id             String    @id @default(uuid()) @db.Uuid
+  organizationId String    @db.Uuid
+  callId         String?   @db.Uuid
+  toolName       String
+  input          Json
+  output         Json?
+  status         String    @default("pending")
+  error          String?
+  idempotencyKey String?
+  startedAt      DateTime  @default(now())
+  completedAt    DateTime?
+  durationMs     Int?
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  call         Call?        @relation(fields: [callId], references: [id])
+
+  @@unique([organizationId, idempotencyKey])
+  @@index([callId, toolName])
+}
+
+model UsageRecord {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @db.Uuid
+  callId         String?  @db.Uuid
+  campaignId     String?  @db.Uuid
+  agentId        String?  @db.Uuid
+  metric         String
+  quantity       Decimal  @db.Decimal(18, 6)
+  unit           String
+  metadata       Json     @default("{}")
+  createdAt      DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  call         Call?        @relation(fields: [callId], references: [id])
+
+  @@index([organizationId, metric, createdAt])
+}
+
+model OrganizationSubscription {
+  id                 String       @id @default(uuid()) @db.Uuid
+  organizationId     String       @unique @db.Uuid
+  planKey            String
+  status             String       @default("ACTIVE")
+  currency           String       @default("INR")
+  monthlyPriceMinor  Int          @default(0)
+  currentPeriodStart DateTime?
+  currentPeriodEnd   DateTime?
+  cancelAtPeriodEnd  Boolean      @default(false)
+  channelEntitlement Int          @default(1)
+  provisioningStatus TelephonyProvisioningStatus @default(NOT_REQUESTED)
+  provisioningError  String?
+  provisionedAt      DateTime?
+  provider           String?
+  providerPlanId     String?
+  providerCustomerId String?
+  providerSubscriptionId String? @unique
+  billingInterval    String       @default("MONTH")
+  billingIntervalCount Int        @default(1)
+  maxBillingCycles   Int          @default(120)
+  billingContactPhone String?
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+  organization       Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  channelAllocations VoiceLinkChannelAllocation[]
+
+  @@index([status, currentPeriodEnd])
+}
+
+model PlatformPayment {
+  id                String       @id @default(uuid()) @db.Uuid
+  organizationId    String       @db.Uuid
+  amountMinor       Int
+  currency          String       @default("INR")
+  status            String
+  method            String
+  externalReference String?
+  description       String?
+  provider          String       @default("manual")
+  providerOrderId   String?
+  providerPaymentId String?
+  providerEventId   String?
+  metadata          Json         @default("{}")
+  paidAt            DateTime?
+  recordedById      String?      @db.Uuid
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  recordedBy        User?        @relation("PlatformPaymentRecorder", fields: [recordedById], references: [id], onDelete: SetNull)
+
+  @@unique([organizationId, externalReference])
+  @@unique([provider, providerOrderId])
+  @@unique([provider, providerPaymentId])
+  @@unique([provider, providerEventId])
+  @@index([organizationId, createdAt])
+  @@index([status, createdAt])
+}
+
+/// Versioned commercial catalogue. Historical subscriptions keep their
+/// original price and allowance even after a future plan revision is added.
+model PlanVersion {
+  id                    String   @id @default(uuid()) @db.Uuid
+  planKey               String
+  version               Int
+  displayName           String
+  monthlyPriceMinor     Int
+  includedCredits       BigInt
+  channelEntitlement    Int      @default(1)
+  didEntitlement        Int      @default(1)
+  walletTargetMinor     Int      @default(0)
+  active                Boolean  @default(true)
+  effectiveFrom         DateTime @default(now())
+  effectiveUntil        DateTime?
+  features              Json     @default("{}")
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  @@unique([planKey, version])
+  @@index([active, effectiveFrom])
+}
+
+/// Immutable rating rules. Calls record the exact version used so a later
+/// price change can never rewrite historical usage.
+model RateCardVersion {
+  id                       String   @id @default(uuid()) @db.Uuid
+  rateKey                  String
+  version                  Int
+  inboundCreditsPerMinute  BigInt
+  outboundCreditsPerMinute BigInt
+  active                   Boolean  @default(true)
+  effectiveFrom            DateTime @default(now())
+  effectiveUntil           DateTime?
+  metadata                 Json     @default("{}")
+  createdAt                DateTime @default(now())
+
+  @@unique([rateKey, version])
+  @@index([active, effectiveFrom])
+}
+
+/// Materialized balance. The ledger is the source of truth; this row is locked
+/// for every mutation to make concurrent calls safe.
+model CreditAccount {
+  id                    String       @id @default(uuid()) @db.Uuid
+  organizationId        String       @unique @db.Uuid
+  availableCredits      BigInt       @default(0)
+  reservedCredits       BigInt       @default(0)
+  lifetimeGranted       BigInt       @default(0)
+  lifetimeConsumed      BigInt       @default(0)
+  lowBalanceThreshold   BigInt       @default(1000)
+  enforcementMode       String       @default("MONITOR")
+  autoRechargeEnabled   Boolean      @default(false)
+  autoRechargePackKey   String?
+  createdAt             DateTime     @default(now())
+  updatedAt             DateTime     @updatedAt
+  organization          Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  lots                  CreditLot[]
+  ledger                CreditLedgerEntry[]
+  reservations          CreditReservation[]
+
+  @@index([enforcementMode, availableCredits])
+}
+
+/// Credits are consumed oldest-expiring-first and can be traced back to the
+/// exact subscription payment, top-up, or audited admin grant.
+model CreditLot {
+  id                 String        @id @default(uuid()) @db.Uuid
+  organizationId     String        @db.Uuid
+  creditAccountId    String        @db.Uuid
+  source             String
+  sourceReference    String
+  initialCredits     BigInt
+  remainingCredits   BigInt
+  expiresAt          DateTime?
+  status             String        @default("ACTIVE")
+  metadata           Json          @default("{}")
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+  organization       Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  creditAccount      CreditAccount @relation(fields: [creditAccountId], references: [id], onDelete: Cascade)
+  ledger             CreditLedgerEntry[]
+
+  @@unique([organizationId, source, sourceReference])
+  @@index([organizationId, status, expiresAt, createdAt])
+}
+
+model CreditReservation {
+  id                 String        @id @default(uuid()) @db.Uuid
+  organizationId     String        @db.Uuid
+  creditAccountId    String        @db.Uuid
+  callId             String        @unique @db.Uuid
+  rateCardKey        String
+  rateCardVersion    Int
+  direction          CallDirection
+  reservedCredits    BigInt
+  meteredSeconds     Int           @default(0)
+  status             String        @default("ACTIVE")
+  expiresAt          DateTime
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+  organization       Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  creditAccount      CreditAccount @relation(fields: [creditAccountId], references: [id], onDelete: Cascade)
+  call               Call          @relation(fields: [callId], references: [id], onDelete: Cascade)
+  ledger             CreditLedgerEntry[]
+
+  @@index([organizationId, status, expiresAt])
+}
+
+model RatedUsage {
+  id                 String       @id @default(uuid()) @db.Uuid
+  organizationId     String       @db.Uuid
+  callId             String       @unique @db.Uuid
+  rateCardKey        String
+  rateCardVersion    Int
+  direction          CallDirection
+  connectedSeconds   Int
+  creditsCharged     BigInt
+  providerCostMinor  Int?
+  state              String       @default("FINAL")
+  metadata           Json         @default("{}")
+  ratedAt            DateTime     @default(now())
+  organization       Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  call               Call         @relation(fields: [callId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, ratedAt])
+}
+
+/// Append-only customer-visible financial history. credits is signed:
+/// positive for grants/releases and negative for reservations/consumption.
+model CreditLedgerEntry {
+  id                 String             @id @default(uuid()) @db.Uuid
+  organizationId     String             @db.Uuid
+  creditAccountId    String             @db.Uuid
+  creditLotId        String?            @db.Uuid
+  callId             String?            @db.Uuid
+  reservationId      String?            @db.Uuid
+  kind               String
+  credits            BigInt
+  availableAfter     BigInt
+  reservedAfter      BigInt
+  idempotencyKey     String
+  actorUserId        String?            @db.Uuid
+  description        String?
+  metadata           Json               @default("{}")
+  createdAt          DateTime           @default(now())
+  organization       Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  creditAccount      CreditAccount      @relation(fields: [creditAccountId], references: [id], onDelete: Cascade)
+  creditLot          CreditLot?         @relation(fields: [creditLotId], references: [id], onDelete: SetNull)
+  call               Call?              @relation(fields: [callId], references: [id], onDelete: SetNull)
+  reservation        CreditReservation? @relation(fields: [reservationId], references: [id], onDelete: SetNull)
+
+  @@unique([organizationId, idempotencyKey])
+  @@index([organizationId, createdAt])
+  @@index([callId])
+}
+
+model AuditLog {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String?  @db.Uuid
+  actorUserId    String?  @db.Uuid
+  action         String
+  resource       String
+  resourceId     String?
+  metadata       Json     @default("{}")
+  ipAddress      String?
+  userAgent      String?
+  createdAt      DateTime @default(now())
+
+  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  actor        User?         @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, createdAt])
+  @@index([action])
+}
+
+model WebhookEvent {
+  id             String    @id @default(uuid()) @db.Uuid
+  organizationId String?   @db.Uuid
+  provider       String
+  eventKey       String
+  payload        Json
+  processedAt    DateTime?
+  createdAt      DateTime  @default(now())
+
+  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+
+  @@unique([provider, eventKey])
+  @@index([createdAt])
+}
+
+model IdempotencyKey {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @db.Uuid
+  key            String
+  requestHash    String
+  responseStatus Int?
+  responseBody   Json?
+  createdAt      DateTime @default(now())
+  expiresAt      DateTime
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, key])
+  @@index([expiresAt])
+}
+
+model OutboxEvent {
+  id             String    @id @default(uuid()) @db.Uuid
+  organizationId String    @db.Uuid
+  type           String
+  payload        Json
+  status         JobStatus @default(PENDING)
+  attempts       Int       @default(0)
+  availableAt    DateTime  @default(now())
+  processedAt    DateTime?
+  lastError      String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([status, availableAt])
+  @@index([organizationId, type])
+}
+
+model WhatsAppConnection {
+  id                     String    @id @default(uuid()) @db.Uuid
+  organizationId         String    @unique @db.Uuid
+  provider               String    @default("meta_cloud")
+  wabaId                 String?
+  phoneNumberId          String    @unique
+  agentId                String?
+  orderTemplateName      String?
+  ticketTemplateName     String?
+  genericTemplateName    String?
+  displayPhoneNumber     String?
+  encryptedAccessToken   String
+  encryptedAppSecret     String?
+  webhookVerifyTokenHash String
+  status                 String    @default("ACTIVE")
+  lastHealthCheckAt      DateTime?
+  lastProviderError      String?
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+
+  organization  Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  conversations WhatsAppConversation[]
+
+  @@index([status])
+}
+
+model WhatsAppConversation {
+  id                    String    @id @default(uuid()) @db.Uuid
+  organizationId        String    @db.Uuid
+  connectionId          String    @db.Uuid
+  contactId             String?   @db.Uuid
+  customerPhone         String
+  assignedAgentId       String?   @db.Uuid
+  status                String    @default("OPEN")
+  lastCustomerMessageAt DateTime?
+  windowExpiresAt       DateTime?
+  optedOutAt            DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  connection   WhatsAppConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  messages     WhatsAppMessage[]
+  contact      Contact?           @relation(fields: [contactId], references: [id], onDelete: SetNull)
+
+  @@unique([organizationId, customerPhone])
+  @@index([organizationId, status, updatedAt])
+}
+
+model WhatsAppMessage {
+  id                String    @id @default(uuid()) @db.Uuid
+  organizationId    String    @db.Uuid
+  conversationId    String    @db.Uuid
+  direction         String
+  type              String    @default("text")
+  body              String?
+  templateName      String?
+  linkTokenHash     String?
+  providerMessageId String?   @unique
+  status            String    @default("QUEUED")
+  errorCode         String?
+  errorMessage      String?
+  orderId           String?   @db.Uuid
+  ticketId          String?   @db.Uuid
+  metadata          Json      @default("{}")
+  createdAt         DateTime  @default(now())
+  sentAt            DateTime?
+  deliveredAt       DateTime?
+  readAt            DateTime?
+  updatedAt         DateTime  @updatedAt
+
+  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  conversation WhatsAppConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, createdAt])
+  @@index([conversationId, createdAt])
+  @@index([organizationId, status])
+}
+
+model WhatsAppOptIn {
+  id             String    @id @default(uuid()) @db.Uuid
+  organizationId String    @db.Uuid
+  phone          String
+  source         String
+  categories     String[]  @default([])
+  consentedAt    DateTime
+  revokedAt      DateTime?
+  evidence       Json      @default("{}")
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, phone])
+  @@index([organizationId, revokedAt])
+}
+
+model WhatsAppTemplate {
+  id              String   @id @default(uuid()) @db.Uuid
+  organizationId  String   @db.Uuid
+  name            String
+  language        String
+  category        String
+  body            String
+  status          String   @default("DRAFT")
+  providerId      String?
+  rejectionReason String?
+  variables       Json     @default("[]")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, name, language])
+  @@index([organizationId, status])
+}
+
+model Notification {
+  id             String    @id @default(uuid()) @db.Uuid
+  organizationId String    @db.Uuid
+  userId         String?   @db.Uuid
+  type           String
+  title          String
+  body           String
+  readAt         DateTime?
+  metadata       Json      @default("{}")
+  createdAt      DateTime  @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, createdAt])
+  @@index([userId, readAt])
+}
+
+model DeadLetterJob {
+  id        String   @id @default(uuid()) @db.Uuid
+  queue     String
+  jobId     String
+  payload   Json
+  error     String
+  attempts  Int
+  createdAt DateTime @default(now())
+
+  @@index([queue, createdAt])
+}

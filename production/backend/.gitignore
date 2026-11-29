@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+.turbo/
+**/*.tsbuildinfo
+.local-logs/
+.env
+.env.local
+.env.*.local
+!.env.example
+uploads/
+*.dump
+*.sql
+!database/prisma/migrations/**/migration.sql

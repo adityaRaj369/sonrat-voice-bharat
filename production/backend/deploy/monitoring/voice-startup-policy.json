@@ -1,0 +1,53 @@
+{
+  "displayName": "Sonrat production voice startup regression",
+  "combiner": "OR",
+  "enabled": true,
+  "conditions": [
+    {
+      "displayName": "VoiceLink first audio exceeded one second after media start",
+      "conditionThreshold": {
+        "filter": "resource.type=\"cloud_run_revision\" AND metric.type=\"logging.googleapis.com/user/sonrat_voice_slow_opening\"",
+        "comparison": "COMPARISON_GT",
+        "thresholdValue": 0,
+        "duration": "0s",
+        "aggregations": [
+          {
+            "alignmentPeriod": "60s",
+            "perSeriesAligner": "ALIGN_SUM",
+            "crossSeriesReducer": "REDUCE_SUM"
+          }
+        ],
+        "trigger": {
+          "count": 1
+        }
+      }
+    },
+    {
+      "displayName": "VoiceLink bootstrap rejected or live AI closed unexpectedly",
+      "conditionThreshold": {
+        "filter": "resource.type=\"cloud_run_revision\" AND metric.type=\"logging.googleapis.com/user/sonrat_voice_startup_failure\"",
+        "comparison": "COMPARISON_GT",
+        "thresholdValue": 0,
+        "duration": "0s",
+        "aggregations": [
+          {
+            "alignmentPeriod": "60s",
+            "perSeriesAligner": "ALIGN_SUM",
+            "crossSeriesReducer": "REDUCE_SUM"
+          }
+        ],
+        "trigger": {
+          "count": 1
+        }
+      }
+    }
+  ],
+  "documentation": {
+    "mimeType": "text/markdown",
+    "content": "Inspect the serving Cloud Run revision image digest, VoiceLink stream start, bootstrapMs, and firstAudioMs. Check Gemini Live, internal API readiness and provider callbacks. Use the verified calling release workflow; retain the previous working revision for rollback. Incidents are visible in Cloud Monitoring; no external notification channel is configured by this policy."
+  },
+  "userLabels": {
+    "service": "sonrat-voice-runtime",
+    "environment": "production"
+  }
+}

@@ -1,0 +1,49 @@
+substitutions:
+  _REGION: asia-south1
+  _REPOSITORY: sonrat-qa
+  _PIPELINE: sonrat-frontend-pipeline
+  _API_PROXY_ORIGIN: https://sonrat-api-196911435715.asia-south1.run.app
+  _DEPLOY_ENV: qa
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+  substitutionOption: ALLOW_LOOSE
+
+steps:
+  - id: install-and-verify
+    name: node:20
+    env:
+      - REDISMS_DISABLE_POSTINSTALL=true
+    entrypoint: bash
+    args:
+      - -ceu
+      - |
+        corepack enable
+        corepack prepare pnpm@9.15.0 --activate
+        pnpm install --frozen-lockfile
+        pnpm --filter @sonrat/shared build
+        pnpm --filter @sonrat/web typecheck
+        pnpm --filter @sonrat/web build
+
+  - id: build-web
+    name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -f
+      - web/Dockerfile
+      - -t
+      - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/sonrat-web:build-${BUILD_ID}
+      - --build-arg
+      - API_PROXY_ORIGIN=${_API_PROXY_ORIGIN}
+      - --build-arg
+      - NEXT_PUBLIC_DEPLOY_ENV=${_DEPLOY_ENV}
+      - .
+
+  - id: push-image
+    name: gcr.io/cloud-builders/docker
+    args:
+      - push
+      - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/sonrat-web:build-${BUILD_ID}
+
+images:
+  - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/sonrat-web:build-${BUILD_ID}

@@ -1,0 +1,29 @@
+apiVersion: deploy.cloud.google.com/v1
+kind: DeliveryPipeline
+metadata:
+  name: sonrat-frontend-pipeline
+description: Sonrat frontend QA to production delivery pipeline
+serialPipeline:
+  stages:
+    - targetId: sonrat-frontend-qa
+      profiles: [sonrat-frontend-qa]
+    - targetId: sonrat-frontend-production
+      profiles: [sonrat-frontend-production]
+---
+apiVersion: deploy.cloud.google.com/v1
+kind: Target
+metadata:
+  name: sonrat-frontend-qa
+description: Sonrat frontend QA Cloud Run target
+requireApproval: false
+run:
+  location: projects/sonrat-qa/locations/asia-south1
+---
+apiVersion: deploy.cloud.google.com/v1
+kind: Target
+metadata:
+  name: sonrat-frontend-production
+description: Sonrat frontend production Cloud Run target
+requireApproval: true
+run:
+  location: projects/sonrat-prod/locations/asia-south1

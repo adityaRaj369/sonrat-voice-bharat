@@ -1,0 +1,17 @@
+node_modules
+dist
+coverage
+.turbo
+.env
+.env.*
+!.env.example
+.git
+.agents
+uploads
+*.dump
+*.sql
+
+
+# Verification creates incremental state without shipping dist; always emit in images.
+**/*.tsbuildinfo
+**/__pycache__

@@ -1,0 +1,2015 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap");
+@import "../../public/dashboard-styles.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --background: 220 27% 96%;
+  --foreground: 222 47% 11%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 47% 11%;
+  --muted: 220 14% 96%;
+  --muted-foreground: 215 16% 47%;
+  --primary: 215 100% 54%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 220 14% 96%;
+  --secondary-foreground: 222 47% 11%;
+  --accent: 215 100% 96%;
+  --accent-foreground: 215 100% 50%;
+  --destructive: 0 72% 51%;
+  --destructive-foreground: 0 0% 100%;
+  --success: 142 76% 36%;
+  --success-foreground: 0 0% 100%;
+  --warning: 38 92% 45%;
+  --warning-foreground: 222 47% 11%;
+  --border: 214 32% 91%;
+  --input: 214 32% 91%;
+  --ring: 215 100% 54%;
+  --sidebar: 0 0% 100%;
+  --sidebar-foreground: 222 47% 11%;
+  --sidebar-border: 214 32% 91%;
+  --sidebar-accent: 215 100% 96%;
+  --sidebar-muted: 215 16% 47%;
+  --radius: 0.5rem;
+  --font-sans:
+    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display:
+    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+.dark,
+html.seam-invert-mode {
+  --background: 218 80% 2%; /* #010409 - Layer 2 Main Canvas */
+  --foreground: 220 14% 96%; /* #F3F4F6 - Primary Text */
+  --card: 216 28% 7%; /* #0D1117 - Layer 3 Card / Table Surface */
+  --card-foreground: 220 14% 96%; /* #F3F4F6 */
+  --muted: 215 21% 11%; /* #161B22 - Layer 5 Hover Surface */
+  --muted-foreground: 226 13% 70%; /* #A8ADBD - Secondary Text */
+  --primary: 255 92% 76%; /* #A78BFA - Primary Violet Accent */
+  --primary-foreground: 218 80% 2%; /* #010409 - High Contrast on Violet */
+  --secondary: 215 21% 11%; /* #161B22 */
+  --secondary-foreground: 220 14% 96%;
+  --accent: 270 31% 19%; /* #30213F - Selected Navigation */
+  --accent-foreground: 255 92% 76%; /* #A78BFA */
+  --destructive: 0 84% 60%; /* #EF4444 - Semantic Error */
+  --destructive-foreground: 0 0% 100%;
+  --success: 152 76% 40%; /* #10B981 - Semantic Success */
+  --success-foreground: 0 0% 100%;
+  --warning: 38 92% 50%; /* #F59E0B - Semantic Warning */
+  --warning-foreground: 218 80% 2%;
+  --border: 214 13% 21%; /* #2F353D - Subtle Structural Border */
+  --input: 216 28% 7%; /* #0D1117 - Layer 4 Input Surface */
+  --ring: 255 92% 76%; /* #A78BFA - Interactive Focus Ring */
+  --sidebar: 218 80% 2%; /* #010409 - Layer 1 Sidebar Surface */
+  --sidebar-foreground: 220 14% 96%; /* #F3F4F6 */
+  --sidebar-border: 214 13% 21%; /* #2F353D / subtle separator */
+  --sidebar-accent: 215 21% 11%; /* #161B22 - Hover state */
+  --sidebar-muted: 226 13% 70%; /* #A8ADBD - Secondary text */
+  --sidebar-selected: 270 31% 19%; /* #30213F - Selected Navigation */
+  --sidebar-selected-foreground: 255 92% 76%; /* #A78BFA */
+}
+
+/* Universal sleek dark scrollbars across Chromium, Firefox, and WebKit */
+:root,
+html,
+body {
+  color-scheme: dark;
+}
+
+* {
+  border-color: hsl(var(--border));
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.25) transparent;
+}
+
+::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  width: 6px !important;
+  height: 6px !important;
+}
+
+::-webkit-scrollbar-track,
+*::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+
+::-webkit-scrollbar-thumb,
+*::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25) !important;
+  border-radius: 9999px !important;
+}
+
+::-webkit-scrollbar-thumb:hover,
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.45) !important;
+}
+
+::-webkit-scrollbar-thumb:active,
+*::-webkit-scrollbar-thumb:active {
+  background: rgba(148, 163, 184, 0.6) !important;
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-button {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+html,
+body {
+  min-height: 100%;
+  overscroll-behavior: none;
+}
+
+html {
+  font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: -0.011em;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+[role="button"],
+a,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
+button,
+[role="button"] {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+@media (pointer: coarse) {
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+  }
+
+  button:active,
+  [role="button"]:active,
+  a:active {
+    opacity: 0.78;
+  }
+}
+
+@media (max-width: 639px) {
+  button:not(.consent-policy-link),
+  [role="button"] {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    min-height: 2.75rem;
+    font-size: 16px !important;
+  }
+
+  [data-workspace-shell="true"] {
+    padding-top: env(safe-area-inset-top);
+  }
+
+  html.native-app [data-workspace-shell="true"] {
+    padding-top: 0;
+  }
+
+  html.native-app .login-auth-shell,
+  html.native-app .register-auth-shell {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  .dashboard-editor-panel {
+    border-left: 0 !important;
+  }
+
+  .dashboard-editor-panel form,
+  .sonrat-form {
+    min-width: 0;
+  }
+
+  .dashboard-editor-panel .sticky.bottom-0,
+  .dashboard-editor-panel [class*="sticky"][class*="bottom-0"] {
+    padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  }
+}
+
+body,
+button,
+input,
+select,
+textarea,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-sans);
+  letter-spacing: inherit;
+}
+
+@layer utilities {
+  .focus-ring {
+    @apply outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background;
+  }
+}
+
+/* Calls is a multi-step workspace with older provider-specific styling. Keep
+   the visual migration scoped here so its API and business logic remain
+   untouched and other modules keep their own layouts. */
+@layer components {
+  /* Create Agent's visual contract, shared by dashboard forms only. */
+  .sonrat-form {
+    --form-control-height: 2.75rem;
+  }
+
+  .sonrat-form label {
+    color: hsl(var(--foreground) / 0.85);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+  }
+
+  .sonrat-form
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  .sonrat-form select,
+  .sonrat-form textarea {
+    min-height: var(--form-control-height);
+    border-radius: 0.5rem;
+    border: 1px solid hsl(var(--border) / 0.9);
+    background: hsl(var(--card) / 0.7);
+    color: hsl(var(--foreground));
+    font-size: 0.8125rem;
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease,
+      background-color 150ms ease;
+  }
+
+  .sonrat-form
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  .sonrat-form select {
+    padding: 0.625rem 0.875rem;
+  }
+
+  .sonrat-form textarea {
+    min-height: 6rem;
+    padding: 0.625rem 0.875rem;
+    line-height: 1.5;
+  }
+
+  .sonrat-form
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
+  .sonrat-form select:focus,
+  .sonrat-form textarea:focus {
+    border-color: hsl(var(--border));
+    outline: none;
+    box-shadow: 0 0 0 1px hsl(var(--primary) / 0.4);
+  }
+
+  .sonrat-form input::placeholder,
+  .sonrat-form textarea::placeholder {
+    color: hsl(var(--muted-foreground) / 0.7);
+  }
+
+  .sonrat-form button[type="submit"] {
+    min-height: 2.5rem;
+    border-radius: 0.5rem;
+  }
+
+  /* Agent creation/editing form - strictly scoped to .agent-config-form */
+  .agent-config-form {
+    --agent-rail: 220 14% 90%;
+    --agent-canvas: 220 18% 95%;
+    --agent-card: 0 0% 99%;
+    --agent-card-hover: 220 16% 96%;
+    --agent-choice-nested: 220 16% 96%;
+    --agent-card-selected: 252 90% 96%;
+    --agent-footer: 0 0% 100%;
+    --agent-field: 0 0% 100%;
+    --agent-field-border: 220 14% 74%;
+    --agent-field-hover: 220 16% 58%;
+    --agent-control-height: 2.5rem; /* 40px mobile touch target */
+  }
+
+  @media (min-width: 768px) {
+    .agent-config-form {
+      --agent-control-height: 2.25rem; /* 36px desktop control height */
+    }
+  }
+
+  html.dark .agent-config-form,
+  html[data-theme="dark"] .agent-config-form,
+  html.seam-invert-mode .agent-config-form,
+  .dashboard-theme .agent-config-form {
+    --agent-rail: 218 80% 2%;
+    --agent-canvas: 218 80% 2%;
+    --agent-card: 216 28% 7%;
+    --agent-card-hover: 215 21% 11%;
+    --agent-choice-nested: 215 21% 11%;
+    --agent-card-selected: 256 32% 17%;
+    --agent-footer: 218 80% 2%;
+    --agent-field: 218 80% 2%;
+    --agent-field-border: 214 13% 21%;
+    --agent-field-hover: 214 15% 35%;
+  }
+
+  .agent-config-form .agent-rail-surface {
+    background-color: hsl(var(--agent-rail));
+  }
+
+  .agent-config-form .agent-canvas-surface {
+    background-color: hsl(var(--agent-canvas));
+  }
+
+  .agent-config-form .agent-card-surface {
+    background-color: hsl(var(--agent-card));
+    border-color: hsl(var(--agent-field-border) / 0.36);
+  }
+
+  .agent-config-form .agent-choice-card {
+    background-color: hsl(var(--agent-field));
+    border-color: hsl(var(--agent-field-border) / 0.65);
+  }
+
+  .agent-config-form .agent-choice-card:hover {
+    background-color: hsl(var(--agent-field));
+    border-color: hsl(var(--agent-field-hover));
+  }
+
+  .agent-config-form .agent-choice-card.agent-choice-selected {
+    background-color: hsl(var(--agent-field));
+    border-color: hsl(var(--primary)) !important;
+    box-shadow: none;
+  }
+
+  .agent-config-form
+    .agent-card-surface
+    .agent-choice-card:not(.agent-choice-selected) {
+    background-color: hsl(var(--agent-field));
+    border-color: hsl(var(--agent-field-border) / 0.65);
+  }
+
+  .agent-config-form
+    .agent-card-surface
+    .agent-choice-card:not(.agent-choice-selected):hover {
+    background-color: hsl(var(--agent-field));
+    border-color: hsl(var(--agent-field-hover));
+  }
+
+  .agent-config-form .agent-footer-surface {
+    background-color: hsl(var(--agent-footer));
+    border-color: hsl(var(--border));
+  }
+
+  .agent-config-form .agent-pill-surface {
+    background-color: hsl(var(--agent-field));
+    border-color: hsl(var(--agent-field-border));
+  }
+
+  .agent-config-form label {
+    color: hsl(var(--foreground) / 0.92);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+
+  body.dashboard-theme-active .agent-config-form fieldset,
+  .agent-config-form fieldset {
+    background-color: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+  }
+
+  html body .sonrat-form.agent-config-form input[type="radio"],
+  html
+    body
+    .dashboard-theme
+    .sonrat-form.agent-config-form
+    input[type="radio"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 0.9375rem;
+    height: 0.9375rem;
+    padding: 0 !important;
+    border-radius: 9999px;
+    border: 1.5px solid hsl(var(--agent-field-border)) !important;
+    background-color: hsl(var(--agent-field)) !important;
+    box-shadow: none !important;
+    display: inline-block;
+    flex-shrink: 0;
+    transition:
+      border-color 80ms ease,
+      background-color 80ms ease;
+  }
+
+  html
+    body
+    .sonrat-form.agent-config-form
+    input[type="radio"]:hover:not(:checked),
+  html
+    body
+    .dashboard-theme
+    .sonrat-form.agent-config-form
+    input[type="radio"]:hover:not(:checked) {
+    border-color: hsl(var(--agent-field-hover)) !important;
+  }
+
+  html body .sonrat-form.agent-config-form input[type="radio"]:checked,
+  html
+    body
+    .dashboard-theme
+    .sonrat-form.agent-config-form
+    input[type="radio"]:checked,
+  html body .sonrat-form.agent-config-form input[type="radio"]:checked:focus,
+  html
+    body
+    .dashboard-theme
+    .sonrat-form.agent-config-form
+    input[type="radio"]:checked:focus {
+    border-color: hsl(var(--primary)) !important;
+    background-color: hsl(var(--primary)) !important;
+    box-shadow: inset 0 0 0 2.5px hsl(var(--agent-field)) !important;
+  }
+
+  html body .sonrat-form.agent-config-form input[type="radio"]:focus-visible,
+  html
+    body
+    .dashboard-theme
+    .sonrat-form.agent-config-form
+    input[type="radio"]:focus-visible {
+    outline: none !important;
+    box-shadow: 0 0 0 3px hsl(var(--ring) / 0.32) !important;
+  }
+
+  html
+    body
+    .sonrat-form.agent-config-form
+    input[type="radio"]:checked:focus-visible,
+  html
+    body
+    .dashboard-theme
+    .sonrat-form.agent-config-form
+    input[type="radio"]:checked:focus-visible {
+    box-shadow:
+      inset 0 0 0 2.5px hsl(var(--agent-field)),
+      0 0 0 3px hsl(var(--ring) / 0.32) !important;
+  }
+
+  .agent-config-form input[type="checkbox"] {
+    accent-color: hsl(var(--primary));
+  }
+
+  .agent-config-form input[type="range"] {
+    accent-color: hsl(var(--primary));
+    height: 1.5rem;
+    cursor: pointer;
+  }
+
+  html
+    body
+    .sonrat-form.agent-config-form
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+      [type="file"]
+    ):not([type="button"]):not([type="submit"]):not([type="reset"]):not(
+      [type="hidden"]
+    ):not([type="color"]):not(.agent-input-icon-left),
+  html
+    body
+    .dashboard-editor-panel
+    .sonrat-form.agent-config-form
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+      [type="file"]
+    ):not([type="button"]):not([type="submit"]):not([type="reset"]):not(
+      [type="hidden"]
+    ):not([type="color"]):not(.agent-input-icon-left),
+  html body .sonrat-form.agent-config-form select,
+  html body .dashboard-editor-panel .sonrat-form.agent-config-form select,
+  html body .sonrat-form.agent-config-form textarea,
+  html body .dashboard-editor-panel .sonrat-form.agent-config-form textarea {
+    background-color: hsl(var(--agent-field)) !important;
+    border: 1px solid hsl(var(--agent-field-border)) !important;
+    border-radius: 0.5rem !important;
+    color: hsl(var(--foreground)) !important;
+    font-size: 0.875rem !important;
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease,
+      background-color 150ms ease !important;
+  }
+
+  @media (min-width: 768px) {
+    html
+      body
+      .sonrat-form.agent-config-form
+      input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+        [type="file"]
+      ):not([type="button"]):not([type="submit"]):not([type="reset"]):not(
+        [type="hidden"]
+      ):not([type="color"]):not(.agent-input-icon-left),
+    html
+      body
+      .dashboard-editor-panel
+      .sonrat-form.agent-config-form
+      input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+        [type="file"]
+      ):not([type="button"]):not([type="submit"]):not([type="reset"]):not(
+        [type="hidden"]
+      ):not([type="color"]):not(.agent-input-icon-left),
+    html body .sonrat-form.agent-config-form select,
+    html body .dashboard-editor-panel .sonrat-form.agent-config-form select,
+    html body .sonrat-form.agent-config-form textarea,
+    html body .dashboard-editor-panel .sonrat-form.agent-config-form textarea {
+      font-size: 0.8125rem !important;
+    }
+  }
+
+  html
+    body
+    .sonrat-form.agent-config-form
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+      [type="file"]
+    ):not([type="button"]):not([type="submit"]):not([type="reset"]):not(
+      [type="hidden"]
+    ):not([type="color"]):not(.agent-input-icon-left),
+  html
+    body
+    .dashboard-editor-panel
+    .sonrat-form.agent-config-form
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+      [type="file"]
+    ):not([type="button"]):not([type="submit"]):not([type="reset"]):not(
+      [type="hidden"]
+    ):not([type="color"]):not(.agent-input-icon-left),
+  html body .sonrat-form.agent-config-form select,
+  html body .dashboard-editor-panel .sonrat-form.agent-config-form select {
+    height: var(--agent-control-height) !important;
+    min-height: var(--agent-control-height) !important;
+    padding: 0 0.75rem !important;
+    line-height: 1.25rem !important;
+  }
+
+  html body .sonrat-form.agent-config-form textarea,
+  html body .dashboard-editor-panel .sonrat-form.agent-config-form textarea {
+    height: auto !important;
+    min-height: 4.75rem !important;
+    padding: 0.625rem 0.75rem !important;
+    line-height: 1.55 !important;
+  }
+
+  html
+    body
+    .sonrat-form.agent-config-form
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+      [type="file"]
+    ):not([type="button"]):not([type="submit"]):not([type="reset"]):not(
+      [type="hidden"]
+    ):not([type="color"]):hover:not(:focus):not(:disabled):not([readonly]),
+  html
+    body
+    .dashboard-editor-panel
+    .sonrat-form.agent-config-form
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+      [type="file"]
+    ):not([type="button"]):not([type="submit"]):not([type="reset"]):not(
+      [type="hidden"]
+    ):not([type="color"]):hover:not(:focus):not(:disabled):not([readonly]),
+  html
+    body
+    .sonrat-form.agent-config-form
+    select:hover:not(:focus):not(:disabled),
+  html
+    body
+    .dashboard-editor-panel
+    .sonrat-form.agent-config-form
+    select:hover:not(:focus):not(:disabled),
+  html
+    body
+    .sonrat-form.agent-config-form
+    textarea:hover:not(:focus):not(:disabled):not([readonly]),
+  html
+    body
+    .dashboard-editor-panel
+    .sonrat-form.agent-config-form
+    textarea:hover:not(:focus):not(:disabled):not([readonly]) {
+    border-color: hsl(var(--agent-field-hover)) !important;
+  }
+
+  html
+    body
+    .sonrat-form.agent-config-form
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+      [type="file"]
+    ):not([type="button"]):not([type="submit"]):not([type="reset"]):not(
+      [type="hidden"]
+    ):not([type="color"]):focus,
+  html
+    body
+    .dashboard-editor-panel
+    .sonrat-form.agent-config-form
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+      [type="file"]
+    ):not([type="button"]):not([type="submit"]):not([type="reset"]):not(
+      [type="hidden"]
+    ):not([type="color"]):focus,
+  html body .sonrat-form.agent-config-form select:focus,
+  html body .dashboard-editor-panel .sonrat-form.agent-config-form select:focus,
+  html body .sonrat-form.agent-config-form textarea:focus,
+  html
+    body
+    .dashboard-editor-panel
+    .sonrat-form.agent-config-form
+    textarea:focus {
+    border-color: hsl(var(--primary)) !important;
+    box-shadow: 0 0 0 2px hsl(var(--ring) / 0.25) !important;
+    outline: none !important;
+  }
+
+  /* Dynamic input background: Unfilled (empty) fields use dark sidebar color; filled fields use lighter slate color */
+  html
+    body
+    .sonrat-form.agent-config-form
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+      [type="file"]
+    ):not([type="button"]):not([type="submit"]):not([type="reset"]):not(
+      [type="hidden"]
+    ):not([type="color"]):placeholder-shown,
+  html
+    body
+    .dashboard-editor-panel
+    .sonrat-form.agent-config-form
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+      [type="file"]
+    ):not([type="button"]):not([type="submit"]):not([type="reset"]):not(
+      [type="hidden"]
+    ):not([type="color"]):placeholder-shown,
+  html body .sonrat-form.agent-config-form textarea:placeholder-shown,
+  html
+    body
+    .dashboard-editor-panel
+    .sonrat-form.agent-config-form
+    textarea:placeholder-shown,
+  html[data-theme="dark"]
+    body
+    .sonrat-form.agent-config-form
+    textarea:placeholder-shown,
+  html.dark body .sonrat-form.agent-config-form textarea:placeholder-shown,
+  html body .sonrat-form.agent-config-form input:placeholder-shown,
+  html
+    body
+    .dashboard-editor-panel
+    .sonrat-form.agent-config-form
+    input:placeholder-shown {
+    background-color: hsl(var(--agent-field)) !important;
+  }
+
+  html
+    body
+    .sonrat-form.agent-config-form
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+      [type="file"]
+    ):not([type="button"]):not([type="submit"]):not([type="reset"]):not(
+      [type="hidden"]
+    ):not([type="color"]):not(:placeholder-shown),
+  html
+    body
+    .dashboard-editor-panel
+    .sonrat-form.agent-config-form
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+      [type="file"]
+    ):not([type="button"]):not([type="submit"]):not([type="reset"]):not(
+      [type="hidden"]
+    ):not([type="color"]):not(:placeholder-shown),
+  html body .sonrat-form.agent-config-form textarea:not(:placeholder-shown),
+  html
+    body
+    .dashboard-editor-panel
+    .sonrat-form.agent-config-form
+    textarea:not(:placeholder-shown),
+  html[data-theme="dark"]
+    body
+    .sonrat-form.agent-config-form
+    textarea:not(:placeholder-shown),
+  html.dark
+    body
+    .sonrat-form.agent-config-form
+    textarea:not(:placeholder-shown),
+  html[data-theme="dark"]
+    body
+    .sonrat-form.agent-config-form
+    input:not(:placeholder-shown),
+  html.dark body .sonrat-form.agent-config-form input:not(:placeholder-shown) {
+    background-color: #0d1117 !important;
+  }
+
+  html body .sonrat-form.agent-config-form input:not(:placeholder-shown):focus,
+  html
+    body
+    .dashboard-editor-panel
+    .sonrat-form.agent-config-form
+    input:not(:placeholder-shown):focus,
+  html
+    body
+    .sonrat-form.agent-config-form
+    textarea:not(:placeholder-shown):focus,
+  html
+    body
+    .dashboard-editor-panel
+    .sonrat-form.agent-config-form
+    textarea:not(:placeholder-shown):focus,
+  html[data-theme="dark"]
+    body
+    .sonrat-form.agent-config-form
+    textarea:not(:placeholder-shown):focus,
+  html.dark
+    body
+    .sonrat-form.agent-config-form
+    textarea:not(:placeholder-shown):focus {
+    background-color: #0d1117 !important;
+  }
+
+  html body .sonrat-form.agent-config-form input:placeholder-shown:focus,
+  html
+    body
+    .dashboard-editor-panel
+    .sonrat-form.agent-config-form
+    input:placeholder-shown:focus,
+  html body .sonrat-form.agent-config-form textarea:placeholder-shown:focus,
+  html
+    body
+    .dashboard-editor-panel
+    .sonrat-form.agent-config-form
+    textarea:placeholder-shown:focus,
+  html[data-theme="dark"]
+    body
+    .sonrat-form.agent-config-form
+    textarea:placeholder-shown:focus,
+  html.dark
+    body
+    .sonrat-form.agent-config-form
+    textarea:placeholder-shown:focus {
+    background-color: hsl(var(--agent-field)) !important;
+  }
+
+  html
+    body
+    .sonrat-form.agent-config-form
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+      [type="file"]
+    ):not([type="button"]):not([type="submit"]):not([type="reset"]):not(
+      [type="hidden"]
+    ):not([type="color"])[aria-invalid="true"],
+  html
+    body
+    .dashboard-editor-panel
+    .sonrat-form.agent-config-form
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+      [type="file"]
+    ):not([type="button"]):not([type="submit"]):not([type="reset"]):not(
+      [type="hidden"]
+    ):not([type="color"])[aria-invalid="true"],
+  html body .sonrat-form.agent-config-form select[aria-invalid="true"],
+  html
+    body
+    .dashboard-editor-panel
+    .sonrat-form.agent-config-form
+    select[aria-invalid="true"],
+  html body .sonrat-form.agent-config-form textarea[aria-invalid="true"],
+  html
+    body
+    .dashboard-editor-panel
+    .sonrat-form.agent-config-form
+    textarea[aria-invalid="true"],
+  html body .sonrat-form.agent-config-form [aria-invalid="true"],
+  html
+    body
+    .dashboard-editor-panel
+    .sonrat-form.agent-config-form
+    [aria-invalid="true"] {
+    border-color: hsl(var(--destructive)) !important;
+  }
+
+  html
+    body
+    .sonrat-form.agent-config-form
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+      [type="file"]
+    ):not([type="button"]):not([type="submit"]):not([type="reset"]):not(
+      [type="hidden"]
+    ):not([type="color"])[aria-invalid="true"]:focus,
+  html
+    body
+    .dashboard-editor-panel
+    .sonrat-form.agent-config-form
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+      [type="file"]
+    ):not([type="button"]):not([type="submit"]):not([type="reset"]):not(
+      [type="hidden"]
+    ):not([type="color"])[aria-invalid="true"]:focus,
+  html body .sonrat-form.agent-config-form select[aria-invalid="true"]:focus,
+  html
+    body
+    .dashboard-editor-panel
+    .sonrat-form.agent-config-form
+    select[aria-invalid="true"]:focus,
+  html body .sonrat-form.agent-config-form textarea[aria-invalid="true"]:focus,
+  html
+    body
+    .dashboard-editor-panel
+    .sonrat-form.agent-config-form
+    textarea[aria-invalid="true"]:focus {
+    border-color: hsl(var(--destructive)) !important;
+    box-shadow: 0 0 0 2px hsl(var(--destructive) / 0.3) !important;
+  }
+
+  html body .sonrat-form.agent-config-form input.agent-input-icon-left,
+  html
+    body
+    .dashboard-editor-panel
+    .sonrat-form.agent-config-form
+    input.agent-input-icon-left {
+    padding-left: 2.25rem !important;
+    padding-right: 0.75rem !important;
+  }
+
+  html body .sonrat-form.agent-config-form input::placeholder,
+  html body .sonrat-form.agent-config-form textarea::placeholder {
+    color: hsl(var(--muted-foreground) / 0.45) !important;
+    opacity: 1;
+  }
+
+  html body .sonrat-form.agent-config-form select option,
+  html
+    body
+    .dashboard-editor-panel
+    .sonrat-form.agent-config-form
+    select
+    option {
+    background-color: hsl(var(--card)) !important;
+    color: hsl(var(--foreground)) !important;
+  }
+
+  html body .sonrat-form.agent-config-form input:disabled,
+  html body .sonrat-form.agent-config-form select:disabled,
+  html body .sonrat-form.agent-config-form textarea:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+  }
+
+  .sonrat-loading-scene {
+    position: relative;
+    display: grid;
+    min-height: 100dvh;
+    place-items: center;
+    overflow: hidden;
+    background: #000;
+    color: #fff;
+  }
+
+  .sonrat-loading-word {
+    display: flex;
+    align-items: center;
+    gap: 0.02em;
+    color: #fff;
+    font-family:
+      Ethnocentric, Impact, Haettenschweiler, "Arial Black", sans-serif;
+    font-size: clamp(3.4rem, 12vw, 9.5rem);
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    line-height: 1;
+    padding-left: 0.08em;
+    text-shadow: 0 0 20px rgb(255 255 255 / 0.14);
+    transform: scaleX(1.08);
+  }
+
+  .sonrat-loading-word span {
+    display: inline-block;
+    opacity: 0;
+    transform: translateX(-0.22em) scaleX(0.86);
+    animation: sonrat-loading-letter 3.2s cubic-bezier(0.22, 1, 0.36, 1)
+      infinite;
+    animation-delay: calc(var(--letter-index) * 130ms);
+  }
+  /* Sonrat Senior UI/UX Spatial Motion System */
+  @keyframes sonrat-mark-emerge {
+    0% {
+      opacity: 0;
+      transform: perspective(1000px) translate3d(0, 18px, -40px) scale(0.92)
+        rotateX(6deg);
+      filter: blur(5px);
+    }
+    100% {
+      opacity: 1;
+      transform: perspective(1000px) translate3d(0, 0, 0) scale(1) rotateX(0deg);
+      filter: blur(0px);
+    }
+  }
+
+  /* Custom Metallic Specular Glint Sweep */
+  @keyframes sonrat-specular-sweep {
+    0%,
+    15% {
+      transform: translate3d(-65%, -65%, 0) rotate(15deg);
+      opacity: 0;
+    }
+    20% {
+      opacity: 1;
+    }
+    65% {
+      transform: translate3d(45%, 45%, 0) rotate(15deg);
+      opacity: 1;
+    }
+    75%,
+    100% {
+      transform: translate3d(65%, 65%, 0) rotate(15deg);
+      opacity: 0;
+    }
+  }
+
+  /* Smooth Anti-Aliased Weightless Levitation (2D subpixel GPU, zero aliasing) */
+  @keyframes sonrat-ribbon-breathe {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+      transform: translate3d(0, -6px, 0) scale(1.012);
+    }
+  }
+
+  @keyframes sonrat-glyph-reveal {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, 4px, 0);
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes sonrat-brand-breathe {
+    0%,
+    100% {
+      opacity: 0.92;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes sonrat-loading-letter {
+    0%,
+    12% {
+      opacity: 0;
+      transform: translateX(-0.22em) scaleX(0.86);
+    }
+    28%,
+    72% {
+      opacity: 1;
+      transform: translateX(0) scaleX(1);
+    }
+    88%,
+    100% {
+      opacity: 0;
+      transform: translateX(0.12em) scaleX(1.02);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sonrat-loading-word span {
+      animation: none;
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* Sonrat authenticated workspace theme. This is intentionally scoped to
+     DashboardShell so auth, error, and public pages retain their own layout. */
+  .dashboard-theme {
+    /* Centralized Enterprise Dark Token Architecture */
+    --background: 218 80% 2%; /* #010409 - Layer 2 Main Canvas */
+    --foreground: 220 14% 96%; /* #F3F4F6 - Primary Text */
+    --card: 216 28% 7%; /* #0D1117 - Layer 3 Card / Table Surface */
+    --card-foreground: 220 14% 96%; /* #F3F4F6 */
+    --muted: 215 21% 11%; /* #161B22 - Layer 5 Hover Surface */
+    --muted-foreground: 226 13% 70%; /* #A8ADBD - Secondary Text */
+    --primary: 255 92% 76%; /* #A78BFA - Primary Violet Accent */
+    --primary-foreground: 218 80% 2%; /* #010409 - High Contrast on Violet */
+    --secondary: 215 21% 11%; /* #161B22 */
+    --secondary-foreground: 220 14% 96%;
+    --accent: 270 31% 19%; /* #30213F - Selected Navigation */
+    --accent-foreground: 255 92% 76%; /* #A78BFA */
+    --destructive: 0 84% 60%; /* #EF4444 */
+    --destructive-foreground: 0 0% 100%;
+    --success: 152 76% 40%; /* #10B981 */
+    --success-foreground: 0 0% 100%;
+    --warning: 38 92% 50%; /* #F59E0B */
+    --warning-foreground: 218 80% 2%;
+    --border: 214 13% 21%; /* #2F353D - Border */
+    --input: 216 28% 7%; /* #0D1117 - Layer 4 Input Surface */
+    --ring: 255 92% 76%; /* #A78BFA */
+    --sidebar: 218 80% 2%; /* #010409 - Layer 1 Sidebar Surface */
+    --sidebar-foreground: 220 14% 96%; /* #F3F4F6 */
+    --sidebar-border: 214 13% 21%; /* #2F353D / subtle separator */
+    --sidebar-accent: 215 21% 11%; /* #161B22 */
+    --sidebar-muted: 226 13% 70%; /* #A8ADBD */
+    --sidebar-selected: 270 31% 19%; /* #30213F */
+    --sidebar-selected-foreground: 255 92% 76%; /* #A78BFA */
+    background-color: hsl(var(--background));
+    background-image: none;
+    color: hsl(var(--foreground));
+  }
+
+  body.dashboard-theme-active {
+    --background: 218 80% 2%;
+    --foreground: 220 14% 96%;
+    --card: 216 28% 7%;
+    --card-foreground: 220 14% 96%;
+    --muted: 215 21% 11%;
+    --muted-foreground: 226 13% 70%;
+    --primary: 255 92% 76%;
+    --primary-foreground: 218 80% 2%;
+    --secondary: 215 21% 11%;
+    --secondary-foreground: 220 14% 96%;
+    --accent: 270 31% 19%;
+    --accent-foreground: 255 92% 76%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 152 76% 40%;
+    --success-foreground: 0 0% 100%;
+    --warning: 38 92% 50%;
+    --warning-foreground: 218 80% 2%;
+    --border: 214 13% 21%;
+    --input: 216 28% 7%;
+    --ring: 255 92% 76%;
+    --sidebar: 218 80% 2%;
+    --sidebar-foreground: 220 14% 96%;
+    --sidebar-border: 214 13% 21%;
+    --sidebar-accent: 215 21% 11%;
+    --sidebar-muted: 226 13% 70%;
+    --sidebar-selected: 270 31% 19%;
+    --sidebar-selected-foreground: 255 92% 76%;
+    background-color: hsl(var(--background));
+    background-image: none;
+  }
+
+  /* Keep legacy module surfaces translucent enough for the palette to show
+     through while preserving the existing hierarchy and contrast. */
+  .dashboard-theme [class~="bg-card"],
+  body.dashboard-theme-active [class~="bg-card"] {
+    background-color: hsl(var(--card)) !important;
+  }
+
+  .dashboard-theme [class~="bg-indigo-600"],
+  .dashboard-theme [class~="bg-purple-600"],
+  body.dashboard-theme-active [class~="bg-indigo-600"],
+  body.dashboard-theme-active [class~="bg-purple-600"] {
+    background-color: hsl(266 92% 62%) !important;
+  }
+
+  .dashboard-theme [class*="border-indigo-"],
+  .dashboard-theme [class*="border-purple-"],
+  body.dashboard-theme-active [class*="border-indigo-"],
+  body.dashboard-theme-active [class*="border-purple-"] {
+    border-color: hsl(266 92% 72% / 0.55) !important;
+  }
+
+  .dashboard-theme [class~="bg-white"],
+  .dashboard-theme [class*="bg-white/"],
+  .dashboard-theme [class~="bg-card"] {
+    background-color: hsl(var(--card)) !important;
+  }
+
+  .dashboard-theme [class~="bg-slate-50"],
+  .dashboard-theme [class*="bg-slate-50/"],
+  .dashboard-theme [class~="bg-slate-100"],
+  .dashboard-theme [class*="bg-slate-100/"],
+  .dashboard-theme [class~="bg-slate-200"],
+  .dashboard-theme [class*="bg-slate-200/"] {
+    background-color: hsl(var(--muted)) !important;
+  }
+
+  .dashboard-theme [class~="bg-slate-900"],
+  .dashboard-theme [class~="bg-slate-950"],
+  .dashboard-theme [class*="bg-slate-950/"] {
+    background-color: hsl(var(--background)) !important;
+  }
+
+  .dashboard-theme [class*="bg-[#f6f8fb]"],
+  .dashboard-theme [class*="bg-[#151b23]"],
+  .dashboard-theme [class*="bg-[#11161d]"] {
+    background-color: hsl(var(--card)) !important;
+  }
+
+  /* Loading placeholders use a dedicated hook so they never inherit the
+     white light-theme shimmer while the dashboard is in its black theme. */
+  .dashboard-theme .seam-skeleton-block,
+  body.dashboard-theme-active .seam-skeleton-block {
+    background-color: hsl(0 0% 13%) !important;
+    background-image: linear-gradient(
+      90deg,
+      transparent,
+      rgb(255 255 255 / 0.06),
+      transparent
+    ) !important;
+  }
+
+  /* Portalled dialogs and menus live under body rather than DashboardShell. */
+  body.dashboard-theme-active [class~="bg-white"],
+  body.dashboard-theme-active [class*="bg-white/"],
+  body.dashboard-theme-active [class*="bg-gray-50"],
+  body.dashboard-theme-active [class*="bg-gray-100"],
+  body.dashboard-theme-active [class*="bg-zinc-50"] {
+    background-color: hsl(var(--card)) !important;
+  }
+
+  body.dashboard-theme-active [class*="border-slate-"],
+  body.dashboard-theme-active [class*="border-gray-"],
+  body.dashboard-theme-active [class*="border-zinc-"],
+  body.dashboard-theme-active [class*="border-black/"] {
+    border-color: hsl(var(--border)) !important;
+  }
+
+  body.dashboard-theme-active [class*="text-slate-900"],
+  body.dashboard-theme-active [class*="text-slate-800"],
+  body.dashboard-theme-active [class*="text-gray-900"],
+  body.dashboard-theme-active [class*="text-zinc-900"] {
+    color: hsl(var(--foreground)) !important;
+  }
+
+  body.dashboard-theme-active [class*="text-slate-500"],
+  body.dashboard-theme-active [class*="text-slate-400"],
+  body.dashboard-theme-active [class*="text-gray-500"],
+  body.dashboard-theme-active [class*="text-zinc-500"] {
+    color: hsl(var(--muted-foreground)) !important;
+  }
+
+  body.dashboard-theme-active input:not([class*="bg-"]),
+  body.dashboard-theme-active select:not([class*="bg-"]),
+  body.dashboard-theme-active textarea:not([class*="bg-"]) {
+    border-color: hsl(var(--border));
+    background-color: hsl(var(--input));
+  }
+  body.dashboard-theme-active input:not([class*="text-"]),
+  body.dashboard-theme-active select:not([class*="text-"]),
+  body.dashboard-theme-active textarea:not([class*="text-"]) {
+    color: hsl(var(--foreground));
+  }
+
+  /* Normalize legacy module surfaces so tables, drawers, forms, dialogs, and
+     pagination never fall back to the old light workspace palette. */
+  .dashboard-theme [class~="bg-gray-50"],
+  .dashboard-theme [class~="bg-gray-100"],
+  .dashboard-theme [class~="bg-zinc-50"],
+  .dashboard-theme [class~="bg-zinc-100"],
+  .dashboard-theme [class*="bg-slate-50/"],
+  .dashboard-theme [class*="bg-slate-100/"],
+  body.dashboard-theme-active [class~="bg-gray-50"],
+  body.dashboard-theme-active [class~="bg-gray-100"],
+  body.dashboard-theme-active [class~="bg-zinc-50"],
+  body.dashboard-theme-active [class~="bg-zinc-100"],
+  body.dashboard-theme-active [class*="bg-slate-50/"],
+  body.dashboard-theme-active [class*="bg-slate-100/"] {
+    background-color: hsl(var(--muted)) !important;
+  }
+
+  .dashboard-theme [class*="hover:bg-white"]:hover,
+  .dashboard-theme [class*="hover:bg-gray-"]:hover,
+  .dashboard-theme [class*="hover:bg-slate-50"]:hover,
+  .dashboard-theme [class*="hover:bg-slate-100"]:hover,
+  .dashboard-theme [class*="hover:bg-zinc-"]:hover,
+  body.dashboard-theme-active [class*="hover:bg-white"]:hover,
+  body.dashboard-theme-active [class*="hover:bg-gray-"]:hover,
+  body.dashboard-theme-active [class*="hover:bg-slate-50"]:hover,
+  body.dashboard-theme-active [class*="hover:bg-slate-100"]:hover,
+  body.dashboard-theme-active [class*="hover:bg-zinc-"]:hover {
+    background-color: hsl(var(--muted)) !important;
+  }
+
+  /* Keep table/list rows dark even when older modules carry a light hover
+     utility. This intentionally excludes selected/active state styling. */
+  .dashboard-theme table tbody tr:hover,
+  body.dashboard-theme-active table tbody tr:hover {
+    background-color: hsl(var(--muted)) !important;
+  }
+
+  .dashboard-theme [class*="bg-[#fbfbfd]"],
+  .dashboard-theme [class*="bg-[#f6f8fb]"],
+  .dashboard-theme [class*="bg-[#ffffff]"],
+  body.dashboard-theme-active [class*="bg-[#fbfbfd]"],
+  body.dashboard-theme-active [class*="bg-[#f6f8fb]"],
+  body.dashboard-theme-active [class*="bg-[#ffffff]"] {
+    background-color: hsl(var(--card)) !important;
+  }
+
+  /* Catch opacity variants and hand-written color tokens used by older
+     modules (for example bg-white/95 and Apple-style #fbfbfd surfaces). */
+  body.dashboard-theme-active [class*="bg-white"],
+  body.dashboard-theme-active [class*="bg-gray-50"],
+  body.dashboard-theme-active [class*="bg-gray-100"],
+  body.dashboard-theme-active [class*="bg-slate-50"],
+  body.dashboard-theme-active [class*="bg-slate-100"],
+  body.dashboard-theme-active [class*="bg-zinc-50"],
+  body.dashboard-theme-active [class*="bg-zinc-100"],
+  body.dashboard-theme-active [class*="bg-[#fbfbfd]"],
+  body.dashboard-theme-active [class*="bg-[#f6f8fb]"],
+  body.dashboard-theme-active [class*="bg-[#ffffff]"],
+  body.dashboard-theme-active [class*="bg-white/"] {
+    background-color: hsl(var(--card)) !important;
+  }
+
+  body.dashboard-theme-active [class*="text-[#1d1d1f]"],
+  body.dashboard-theme-active [class*="text-[#1f2937]"],
+  body.dashboard-theme-active [class*="text-black"],
+  body.dashboard-theme-active [class~="text-gray-900"],
+  body.dashboard-theme-active [class~="text-zinc-900"] {
+    color: hsl(var(--foreground)) !important;
+  }
+
+  body.dashboard-theme-active [class*="text-[#86868b]"],
+  body.dashboard-theme-active [class*="text-[#64748b]"],
+  body.dashboard-theme-active [class*="text-gray-500"],
+  body.dashboard-theme-active [class*="text-zinc-500"] {
+    color: hsl(var(--muted-foreground)) !important;
+  }
+
+  body.dashboard-theme-active [class*="border-white"],
+  body.dashboard-theme-active [class*="border-black/"],
+  body.dashboard-theme-active [class*="border-gray-"],
+  body.dashboard-theme-active [class*="border-slate-"],
+  body.dashboard-theme-active [class*="border-zinc-"] {
+    border-color: hsl(var(--border)) !important;
+  }
+
+  body.dashboard-theme-active form,
+  body.dashboard-theme-active fieldset {
+    background-color: transparent !important;
+  }
+
+  body.dashboard-theme-active table tr,
+  body.dashboard-theme-active table th,
+  body.dashboard-theme-active table td,
+  body.dashboard-theme-active [role="menu"],
+  body.dashboard-theme-active [data-radix-popper-content-wrapper] > * {
+    background-color: hsl(var(--card));
+    color: hsl(var(--foreground));
+  }
+
+  body.dashboard-theme-active input,
+  body.dashboard-theme-active select,
+  body.dashboard-theme-active textarea,
+  body.dashboard-theme-active button:not([class*="bg-"]) {
+    color-scheme: dark;
+  }
+
+  .dashboard-theme table,
+  .dashboard-theme thead,
+  .dashboard-theme tbody,
+  .dashboard-theme tr,
+  .dashboard-theme [role="dialog"],
+  body.dashboard-theme-active [role="dialog"] {
+    border-color: hsl(var(--border));
+  }
+
+  .dashboard-theme th,
+  .dashboard-theme td {
+    border-color: hsl(var(--border));
+  }
+
+  .dashboard-theme [class*="border-slate-"],
+  .dashboard-theme [class*="border-black/"],
+  .dashboard-theme [class*="border-white/"],
+  .dashboard-theme [class~="border-border"] {
+    border-color: hsl(var(--border)) !important;
+  }
+
+  .dashboard-theme [class*="text-slate-950"],
+  .dashboard-theme [class*="text-slate-900"],
+  .dashboard-theme [class*="text-slate-800"] {
+    color: hsl(var(--foreground)) !important;
+  }
+
+  .dashboard-theme [class*="text-slate-700"],
+  .dashboard-theme [class*="text-slate-600"] {
+    color: hsl(220 12% 76%) !important;
+  }
+
+  .dashboard-theme [class*="text-slate-500"],
+  .dashboard-theme [class*="text-slate-400"] {
+    color: hsl(var(--muted-foreground)) !important;
+  }
+
+  .dashboard-theme input:not([class*="bg-"]),
+  .dashboard-theme select:not([class*="bg-"]),
+  .dashboard-theme textarea:not([class*="bg-"]) {
+    border-color: hsl(var(--border));
+    background-color: hsl(var(--input));
+  }
+  .dashboard-theme input:not([class*="text-"]),
+  .dashboard-theme select:not([class*="text-"]),
+  .dashboard-theme textarea:not([class*="text-"]) {
+    color: hsl(var(--foreground));
+  }
+
+  .dashboard-theme input::placeholder,
+  .dashboard-theme textarea::placeholder {
+    color: hsl(var(--muted-foreground));
+  }
+
+  .dashboard-theme
+    input:focus:not([class*="bg-transparent"]):not([class*="border-0"]):not(
+      [class*="border-none"]
+    ),
+  .dashboard-theme
+    select:focus:not([class*="bg-transparent"]):not([class*="border-0"]):not(
+      [class*="border-none"]
+    ),
+  .dashboard-theme
+    textarea:focus:not([class*="bg-transparent"]):not([class*="border-0"]):not(
+      [class*="border-none"]
+    ) {
+    border-color: hsl(var(--primary));
+    box-shadow: 0 0 0 1px hsl(var(--primary) / 0.4);
+    outline: none;
+  }
+
+  .chat-transparent-input,
+  input.chat-transparent-input,
+  input.chat-transparent-input:focus,
+  input.chat-transparent-input:focus-visible,
+  html.dark input.chat-transparent-input,
+  html.dark .dashboard-editor-panel input.chat-transparent-input,
+  html[data-theme="dark"] .dashboard-editor-panel input.chat-transparent-input,
+  .dashboard-theme input.chat-transparent-input,
+  body.dashboard-theme-active input.chat-transparent-input {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    background-color: transparent !important;
+  }
+
+  .dashboard-theme input[class*="bg-transparent"],
+  .dashboard-theme input[class*="bg-transparent"]:focus,
+  .dashboard-theme input[class*="border-0"],
+  .dashboard-theme input[class*="border-0"]:focus,
+  .dashboard-theme input[class*="border-none"],
+  .dashboard-theme input[class*="border-none"]:focus,
+  body.dashboard-theme-active input[class*="bg-transparent"],
+  body.dashboard-theme-active input[class*="bg-transparent"]:focus {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    background-color: transparent !important;
+  }
+
+  .dashboard-theme [class*="shadow-"] {
+    --tw-shadow-color: rgb(0 0 0 / 0.28);
+  }
+
+  .dashboard-theme
+    [class~="divide-slate-100"]
+    > :not([hidden])
+    ~ :not([hidden]),
+  .dashboard-theme
+    [class~="divide-slate-200"]
+    > :not([hidden])
+    ~ :not([hidden]) {
+    border-color: hsl(var(--border)) !important;
+  }
+
+  .auth-shell {
+    --auth-text-primary: #f8fafc;
+    --auth-text-secondary: #cbd5e1;
+    --auth-text-muted: #b6c0cf;
+    --auth-link: #93c5fd;
+  }
+
+  .auth-shell .auth-text-primary {
+    color: var(--auth-text-primary) !important;
+  }
+
+  .auth-shell .auth-text-secondary {
+    color: var(--auth-text-secondary) !important;
+  }
+
+  .auth-shell .auth-text-muted {
+    color: var(--auth-text-muted) !important;
+  }
+
+  .auth-shell .auth-link {
+    color: var(--auth-link) !important;
+  }
+
+  .auth-shell label {
+    margin-bottom: 0.375rem;
+    display: block;
+    color: var(--auth-text-primary);
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .auth-shell input,
+  .auth-shell select,
+  .auth-shell textarea,
+  .auth-shell button {
+    min-height: 2.5rem;
+  }
+
+  .auth-shell input,
+  .auth-shell select,
+  .auth-shell textarea {
+    border-color: #2c2c2f !important;
+    background-color: #18181a !important;
+    color: #fafafa !important;
+    font-size: 0.875rem;
+  }
+
+  .auth-shell input:hover,
+  .auth-shell select:hover,
+  .auth-shell textarea:hover {
+    border-color: #45454b !important;
+    background-color: #18181a !important;
+  }
+
+  .auth-shell input:focus,
+  .auth-shell select:focus,
+  .auth-shell textarea:focus {
+    border-color: #a855f7 !important;
+    background-color: #18181a !important;
+    outline: 2px solid rgb(168 85 247 / 0.28) !important;
+    outline-offset: 1px;
+    box-shadow: none !important;
+  }
+
+  .auth-shell input:focus-visible,
+  .auth-shell select:focus-visible,
+  .auth-shell textarea:focus-visible {
+    outline: 2px solid rgb(168 85 247 / 0.28) !important;
+    outline-offset: 1px;
+    box-shadow: none !important;
+  }
+
+  .auth-shell input:-webkit-autofill,
+  .auth-shell input:-webkit-autofill:hover,
+  .auth-shell input:-webkit-autofill:focus,
+  .auth-shell input:-webkit-autofill:active {
+    -webkit-text-fill-color: #fafafa !important;
+    -webkit-box-shadow: 0 0 0 1000px #18181a inset !important;
+    box-shadow: 0 0 0 1000px #18181a inset !important;
+    caret-color: #fafafa;
+  }
+
+  .auth-shell input::placeholder,
+  .auth-shell textarea::placeholder {
+    color: #a1a1aa;
+  }
+
+  .auth-shell .auth-footer-control {
+    color: var(--auth-link) !important;
+  }
+
+  .auth-shell .auth-footer-control:hover {
+    color: #bfdbfe !important;
+  }
+
+  .auth-shell .consent-policy-link {
+    display: inline;
+    min-height: 0;
+    padding: 0;
+    line-height: inherit;
+  }
+
+  .auth-shell #login-consent,
+  .auth-shell #registration-consent {
+    min-height: 0 !important;
+    padding: 0;
+  }
+
+  .auth-shell .consent-box-label {
+    display: grid;
+    min-height: 1rem;
+    margin-bottom: 0;
+    color: #fff;
+    font-size: inherit;
+    line-height: 1;
+  }
+
+  .auth-shell .consent-copy-label {
+    display: inline;
+    margin: 0;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+  }
+
+  .auth-shell .text-muted-foreground {
+    color: #a1a1aa !important;
+  }
+
+  .login-auth-shell {
+    background:
+      radial-gradient(
+        circle at 12% 18%,
+        rgb(124 58 237 / 0.16),
+        transparent 25rem
+      ),
+      radial-gradient(
+        circle at 88% 78%,
+        rgb(8 145 178 / 0.13),
+        transparent 27rem
+      ),
+      #080a10;
+  }
+
+  .login-auth-shell .auth-shell {
+    border-color: rgb(167 139 250 / 0.18);
+    background: linear-gradient(
+      145deg,
+      rgb(17 20 31 / 0.98),
+      rgb(7 8 12 / 0.98)
+    );
+    box-shadow:
+      0 32px 120px rgb(0 0 0 / 0.55),
+      0 0 0 1px rgb(34 211 238 / 0.05);
+  }
+
+  .login-auth-shell .auth-form-panel {
+    background: linear-gradient(
+      180deg,
+      rgb(20 23 35 / 0.78),
+      rgb(10 11 17 / 0.94)
+    );
+  }
+
+  .register-auth-shell .auth-form-panel {
+    padding-top: 1.25rem;
+    padding-bottom: 1.25rem;
+  }
+
+  .register-auth-shell .auth-form-panel::before {
+    margin-bottom: 0.875rem;
+  }
+
+  .register-auth-shell .auth-heading-block {
+    margin-bottom: 1rem;
+  }
+
+  .register-auth-shell .auth-secondary-footer {
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+  }
+
+  .register-auth-shell .auth-legal-footer {
+    margin-top: 0.75rem;
+  }
+
+  .register-auth-shell .registration-form .space-y-1\.5 {
+    gap: 0.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .login-auth-shell .auth-shell {
+      max-width: 1080px;
+    }
+    .login-auth-shell .auth-form-panel {
+      padding: 2.25rem 3.5rem;
+    }
+  }
+
+  .login-auth-shell .auth-form-panel::before {
+    display: block;
+    width: 2.5rem;
+    height: 0.22rem;
+    margin-bottom: 1.25rem;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #a78bfa, #c084fc);
+    box-shadow: 0 0 16px rgba(167, 139, 250, 0.4);
+    content: "";
+  }
+
+  .login-secondary-action {
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.04);
+    color: #f4f4f5;
+  }
+
+  .login-secondary-action:hover {
+    border-color: rgba(167, 139, 250, 0.45);
+    background: rgba(167, 139, 250, 0.08);
+    color: #ffffff;
+  }
+
+  .login-primary-action {
+    background: linear-gradient(135deg, #7c3aed 0%, #8b5cf6 50%, #a855f7 100%);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #ffffff;
+  }
+
+  .login-primary-action:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+    box-shadow: 0 12px 30px rgba(124, 58, 237, 0.35);
+  }
+
+  .login-divider {
+    color: #aab4c3;
+  }
+
+  .login-divider span {
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  @media (max-width: 639px) {
+    .login-auth-shell,
+    .register-auth-shell {
+      background: #080a10;
+    }
+
+    .login-auth-shell .auth-shell,
+    .register-auth-shell .auth-shell {
+      background: #080a10;
+      box-shadow: none;
+    }
+
+    .login-auth-shell .auth-form-panel,
+    .register-auth-shell .auth-form-panel {
+      background: linear-gradient(180deg, #0d1018 0%, #080a10 72%);
+      padding-inline: 1.25rem;
+    }
+
+    .login-auth-shell .auth-form-panel::before,
+    .register-auth-shell .auth-form-panel::before {
+      width: 2rem;
+      margin-bottom: 1.5rem;
+      box-shadow: none;
+    }
+
+    .auth-shell .auth-heading-block h1 {
+      font-size: 2rem;
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+    }
+
+    .auth-shell .auth-heading-block p {
+      max-width: 34ch;
+      font-size: 0.9375rem;
+      line-height: 1.5;
+    }
+
+    .auth-shell input,
+    .auth-shell select,
+    .auth-shell textarea {
+      min-height: 3rem;
+      border-radius: 0.75rem !important;
+    }
+
+    .login-primary-action,
+    .login-secondary-action {
+      min-height: 3rem;
+      border-radius: 0.75rem;
+    }
+  }
+
+  @media (hover: none) {
+    .auth-shell input:hover,
+    .auth-shell select:hover,
+    .auth-shell textarea:hover {
+      border-color: #2c2c2f !important;
+      background-color: #18181a !important;
+    }
+
+    .login-secondary-action:hover {
+      border-color: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .login-primary-action:hover {
+      filter: none;
+      transform: none;
+      box-shadow: none;
+    }
+  }
+
+  .auth-line {
+    opacity: 0;
+    animation: auth-line-in 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .auth-line-delay-1 {
+    animation-delay: 100ms;
+  }
+  .auth-line-delay-2 {
+    animation-delay: 220ms;
+  }
+  .auth-line-delay-3 {
+    animation-delay: 340ms;
+  }
+  .auth-line-delay-4 {
+    animation-delay: 470ms;
+  }
+  .auth-line-delay-5 {
+    animation-delay: 590ms;
+  }
+
+  .auth-word {
+    display: inline-block;
+    opacity: 0;
+    animation: auth-word-in 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .auth-word-delay-1 {
+    animation-delay: 180ms;
+  }
+  .auth-word-delay-2 {
+    animation-delay: 260ms;
+  }
+  .auth-word-delay-3 {
+    animation-delay: 340ms;
+  }
+  .auth-word-delay-4 {
+    animation-delay: 420ms;
+  }
+  .auth-word-delay-5 {
+    animation-delay: 500ms;
+  }
+  .auth-word-delay-6 {
+    animation-delay: 620ms;
+  }
+  .auth-word-delay-7 {
+    animation-delay: 690ms;
+  }
+  .auth-word-delay-8 {
+    animation-delay: 760ms;
+  }
+  .auth-word-delay-9 {
+    animation-delay: 830ms;
+  }
+  .auth-word-delay-10 {
+    animation-delay: 900ms;
+  }
+  .auth-word-delay-11 {
+    animation-delay: 970ms;
+  }
+  .auth-word-delay-12 {
+    animation-delay: 1040ms;
+  }
+  .auth-word-delay-13 {
+    animation-delay: 1110ms;
+  }
+
+  @keyframes auth-line-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes auth-word-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .auth-line {
+      animation: none;
+      opacity: 1;
+    }
+
+    .auth-word {
+      animation: none;
+      opacity: 1;
+    }
+  }
+
+  .calling-theme {
+    --calling-surface: hsl(var(--card));
+    --calling-muted-surface: hsl(var(--muted));
+    --calling-ink: hsl(var(--foreground));
+    --calling-subtle-ink: hsl(var(--muted-foreground));
+    --calling-line: hsl(var(--border));
+  }
+
+  .calling-theme [class~="bg-white"],
+  .calling-theme [class*="bg-[#11161d]"],
+  .calling-theme [class*="bg-[#161618]"],
+  .calling-theme [class*="bg-[#242426]"] {
+    background-color: var(--calling-surface) !important;
+  }
+
+  .calling-theme [class*="bg-[#f6f8fb]"],
+  .calling-theme [class~="bg-slate-50"],
+  .calling-theme [class~="bg-slate-100"],
+  .calling-theme [class*="bg-[#151b23]"] {
+    background-color: var(--calling-muted-surface) !important;
+  }
+
+  .calling-theme [class*="text-[#1d1d1f]"],
+  .calling-theme [class*="text-slate-950"],
+  .calling-theme [class*="text-slate-700"] {
+    color: var(--calling-ink) !important;
+  }
+
+  .calling-theme [class*="text-[#86868b]"],
+  .calling-theme [class*="text-slate-500"],
+  .calling-theme [class*="text-slate-400"] {
+    color: var(--calling-subtle-ink) !important;
+  }
+
+  .calling-theme [class*="border-slate-"],
+  .calling-theme [class*="border-black/"],
+  .calling-theme [class*="border-white/"],
+  .calling-theme [class*="border-[#"] {
+    border-color: var(--calling-line) !important;
+  }
+
+  .calling-theme [class*="shadow-"] {
+    box-shadow: 0 1px 2px hsl(var(--foreground) / 0.04) !important;
+  }
+
+  .calling-theme [role="tablist"] {
+    border-color: var(--calling-line) !important;
+    background-color: var(--calling-muted-surface) !important;
+  }
+
+  .calling-theme [role="tab"][aria-selected="true"] {
+    background-color: var(--calling-surface) !important;
+    color: var(--calling-ink) !important;
+    box-shadow: 0 1px 2px hsl(var(--foreground) / 0.08) !important;
+  }
+
+  .calling-theme input,
+  .calling-theme select,
+  .calling-theme textarea {
+    border-radius: 0.375rem;
+    border-color: var(--calling-line);
+    background-color: var(--calling-surface);
+  }
+
+  .calling-theme input:focus,
+  .calling-theme select:focus,
+  .calling-theme textarea:focus {
+    outline: 2px solid hsl(var(--ring) / 0.25);
+    outline-offset: 1px;
+  }
+}
+
+/* Native Dark workspace mode */
+html.dark,
+html.seam-invert-mode {
+  color-scheme: dark;
+}
+
+html.dark body,
+html.seam-invert-mode body {
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+
+/* Shared fallback for older module screens that predate the dark variants.
+   This keeps dialogs, tables, drawers, and forms from remaining bright while
+   individual modules are gradually moved to semantic color tokens. */
+html.dark [class~="bg-white"]:not([class*="dark:bg-"]),
+html.seam-invert-mode [class~="bg-white"]:not([class*="dark:bg-"]) {
+  background-color: #1e293b !important;
+}
+
+html.dark [class*="bg-slate-50"],
+html.seam-invert-mode [class*="bg-slate-50"] {
+  background-color: #111827 !important;
+}
+
+html.dark [class*="bg-slate-100"],
+html.seam-invert-mode [class*="bg-slate-100"] {
+  background-color: #1e293b !important;
+}
+
+html.dark [class*="bg-slate-200"],
+html.seam-invert-mode [class*="bg-slate-200"] {
+  background-color: #334155 !important;
+}
+
+html.dark [class*="border-slate-100"],
+html.seam-invert-mode [class*="border-slate-100"],
+html.dark [class*="border-slate-200"],
+html.seam-invert-mode [class*="border-slate-200"],
+html.dark [class*="border-slate-300"],
+html.seam-invert-mode [class*="border-slate-300"] {
+  border-color: #334155 !important;
+}
+
+html.dark [class*="text-slate-900"],
+html.seam-invert-mode [class*="text-slate-900"],
+html.dark [class*="text-slate-800"],
+html.seam-invert-mode [class*="text-slate-800"] {
+  color: #f1f5f9 !important;
+}
+
+html.dark [class*="text-slate-700"],
+html.seam-invert-mode [class*="text-slate-700"],
+html.dark [class*="text-slate-600"],
+html.seam-invert-mode [class*="text-slate-600"] {
+  color: #cbd5e1 !important;
+}
+
+html.dark [class*="text-gray-900"],
+html.seam-invert-mode [class*="text-gray-900"] {
+  color: #f1f5f9 !important;
+}
+
+html.dark input,
+html.dark select,
+html.dark textarea,
+html.seam-invert-mode input,
+html.seam-invert-mode select,
+html.seam-invert-mode textarea {
+  color-scheme: dark;
+}
+
+/* Real-time New Order Popup & Highlight Animations */
+@keyframes newOrderPopupRow {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.99);
+    background-color: rgba(16, 185, 129, 0.45);
+    box-shadow:
+      inset 0 0 0 2px rgba(16, 185, 129, 0.8),
+      0 0 25px rgba(16, 185, 129, 0.45);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(0) scale(1.005);
+    background-color: rgba(16, 185, 129, 0.28);
+    box-shadow:
+      inset 0 0 0 2px rgba(16, 185, 129, 0.6),
+      0 0 30px rgba(16, 185, 129, 0.35);
+  }
+  65% {
+    transform: scale(1);
+    background-color: rgba(16, 185, 129, 0.14);
+    box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.35);
+  }
+  100% {
+    background-color: transparent;
+    box-shadow: none;
+  }
+}
+
+.animate-new-order-row {
+  animation: newOrderPopupRow 6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes newOrderPulseBadge {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+  }
+  50% {
+    transform: scale(1.06);
+    box-shadow: 0 0 0 5px rgba(16, 185, 129, 0);
+  }
+}
+
+.animate-new-badge {
+  animation: newOrderPulseBadge 1.8s infinite;
+}

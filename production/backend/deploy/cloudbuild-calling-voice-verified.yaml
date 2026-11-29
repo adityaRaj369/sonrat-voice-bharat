@@ -1,0 +1,77 @@
+options:
+  logging: CLOUD_LOGGING_ONLY
+  dynamicSubstitutions: true
+  substitutionOption: ALLOW_LOOSE
+
+# Artifact Registry tags are immutable. Include the Cloud Build ID so a
+# rebuild of the same commit produces a new, auditable image tag.
+substitutions:
+  _REGION: asia-south1
+  _REPOSITORY: sonrat-qa
+  _PIPELINE: sonrat-backend-pipeline
+  _WORKER_PIPELINE: sonrat-worker-pipeline
+  _VOICE_PIPELINE: sonrat-voice-runtime-pipeline
+  _IMAGE_TAG: ${SHORT_SHA}-${BUILD_ID}
+
+steps:
+  - id: install
+    name: node:20
+    entrypoint: bash
+    args:
+      - -ceu
+      - |
+        corepack enable
+        corepack prepare pnpm@9.15.0 --activate
+        # Do not run the development Redis emulator postinstall in Cloud Build.
+        # It downloads a local Redis binary and can stall/timeout a remote build.
+        pnpm install --frozen-lockfile --ignore-scripts
+
+  - id: verify
+    name: node:20
+    entrypoint: bash
+    args:
+      - -ceu
+      - |
+        corepack enable
+        corepack prepare pnpm@9.15.0 --activate
+        node scripts/verify-calling-deploy-config.mjs
+        # Build every workspace package that publishes declarations before
+        # checking consumers. A fresh Cloud Build worker has no dist folders.
+        pnpm --filter @sonrat/config build
+        pnpm --filter @sonrat/database build
+        pnpm --filter @sonrat/shared build
+        # Run consumers only after shared declarations exist. Turbo's parallel
+        # scheduler can otherwise start voice-runtime before shared is ready on
+        # a completely fresh worker.
+        pnpm --filter @sonrat/config typecheck
+        pnpm --filter @sonrat/database typecheck
+        pnpm --filter @sonrat/shared typecheck
+        pnpm --filter @sonrat/api typecheck
+        pnpm --filter @sonrat/worker typecheck
+        pnpm --filter @sonrat/voice-runtime typecheck
+        pnpm --filter @sonrat/shared test
+        pnpm --filter @sonrat/api test
+        pnpm --filter @sonrat/voice-runtime test
+        pnpm --filter @sonrat/worker test
+
+  - id: build-voice-runtime
+    waitFor: [verify]
+    name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -f
+      - voice-runtime/Dockerfile
+      - -t
+      - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/sonrat-voice-runtime:${_IMAGE_TAG}
+      - .
+
+  - id: push-images
+    name: gcr.io/cloud-builders/docker
+    entrypoint: bash
+    args:
+      - -ceu
+      - |
+        docker push ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/sonrat-voice-runtime:${_IMAGE_TAG}
+
+
+timeout: 2400s

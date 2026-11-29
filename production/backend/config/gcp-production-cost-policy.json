@@ -1,0 +1,24 @@
+{
+  "currency": "INR",
+  "monthlyHardCeiling": 20000,
+  "targetIdleBaseMaximum": 12000,
+  "trafficHeadroom": 8000,
+  "productionScaling": {
+    "sonrat-api": { "min": 0, "max": 15, "billing": "request-based" },
+    "sonrat-worker": { "min": 1, "max": 3, "billing": "instance-based" },
+    "sonrat-voice-runtime": { "min": 1, "max": 10, "billing": "instance-based", "protected": true },
+    "sonrat-web": { "min": 0, "max": 20, "billing": "request-based" }
+  },
+  "qaPolicy": "Billing disabled by default. Enable only for a time-boxed test and shut down immediately afterward.",
+  "prohibitedResources": [
+    "Cloud SQL while DATABASE_URL points to Neon",
+    "Memorystore while REDIS_URL points to Upstash",
+    "revision-level minimum instances on tagged or retired revisions",
+    "more than one continuously active Cloud Deploy multi-target pipeline"
+  ],
+  "restartGate": {
+    "environmentVariable": "ALLOW_GCP_RESTART",
+    "requiredValue": "YES",
+    "requiredChecklist": "docs/GCP_COST_CONTROL_AND_RECOVERY.md"
+  }
+}

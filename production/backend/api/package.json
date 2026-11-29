@@ -1,0 +1,44 @@
+{
+  "name": "@sonrat/api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "lint": "tsc -p tsconfig.json --noEmit",
+    "clean": "rimraf dist"
+  },
+  "dependencies": {
+    "@google-cloud/pubsub": "^6.4.1",
+    "@google-cloud/storage": "^7.16.0",
+    "@hono/node-server": "1.19.17",
+    "@hono/zod-validator": "^0.4.2",
+    "@sonrat/config": "workspace:*",
+    "@sonrat/database": "workspace:*",
+    "@sonrat/shared": "workspace:*",
+    "@types/pdf-parse": "1.1.5",
+    "bcryptjs": "^2.4.3",
+    "bullmq": "^5.34.5",
+    "csv-parse": "^7.0.2",
+    "hono": "4.13.7",
+    "ioredis": "^5.4.2",
+    "jose": "^5.9.6",
+    "pdf-parse": "1.1.1",
+    "xlsx": "npm:@e965/xlsx@0.20.3",
+    "zod": "3.24.1"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^22.10.2",
+    "rimraf": "^6.0.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

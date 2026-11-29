@@ -1,0 +1,89 @@
+services:
+  postgres:
+    profiles: ["local-db"]
+    restart: unless-stopped
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: sonrat
+      POSTGRES_PASSWORD: sonrat
+      POSTGRES_DB: sonrat
+    ports:
+      - "5432:5432"
+    volumes:
+      - sonrat_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sonrat -d sonrat"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    restart: unless-stopped
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  minio:
+    restart: unless-stopped
+    image: quay.io/minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: sonrat
+      MINIO_ROOT_PASSWORD: sonratsecret
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - sonrat_minio:/data
+
+  api:
+    restart: unless-stopped
+    image: ghcr.io/adityaraj369/sonratdashboard-api:${IMAGE_TAG:-main}
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    ports:
+      - "4000:4000"
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  worker:
+    restart: unless-stopped
+    image: ghcr.io/adityaraj369/sonratdashboard-worker:${IMAGE_TAG:-main}
+    build:
+      context: .
+      dockerfile: worker/Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  voice-runtime:
+    restart: unless-stopped
+    image: ghcr.io/adityaraj369/sonratdashboard-voice-runtime:${IMAGE_TAG:-main}
+    build:
+      context: .
+      dockerfile: voice-runtime/Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    ports:
+      - "4100:4100"
+    depends_on:
+      - api
+      - redis
+
+volumes:
+  sonrat_pg:
+  sonrat_minio:

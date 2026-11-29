@@ -1,0 +1,129 @@
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: sonrat-api
+spec:
+  traffic:
+    - latestRevision: true
+      percent: 100
+  template:
+    metadata:
+      annotations:
+        run.googleapis.com/startup-cpu-boost: "true"
+        run.googleapis.com/vpc-access-connector: projects/sonrat-prod/locations/asia-south1/connectors/sonrat-prod-connector
+        run.googleapis.com/vpc-access-egress: private-ranges-only
+        # API work is request-bound. Scale to zero when idle; the latency-
+        # critical voice runtime remains warm separately.
+        autoscaling.knative.dev/minScale: "0"
+        autoscaling.knative.dev/maxScale: "15"
+    spec:
+      serviceAccountName: sonrat-prod-runtime@sonrat-prod.iam.gserviceaccount.com
+      containerConcurrency: 40
+      timeoutSeconds: 300
+      containers:
+        - name: api
+          image: asia-south1-docker.pkg.dev/sonrat-qa/sonrat-qa/sonrat-api
+          ports:
+            - name: http1
+              containerPort: 4000
+          env:
+            - name: QUEUE_MODE
+              value: pubsub
+            - name: GCP_PROJECT_ID
+              value: sonrat-prod
+            - name: PUBSUB_JOBS_TOPIC
+              value: sonrat-jobs
+            - name: PUBSUB_WORKER_SUBSCRIPTION
+              value: sonrat-worker
+            - name: NODE_ENV
+              valueFrom: {secretKeyRef: {name: NODE_ENV, key: latest}}
+            - name: DEPLOY_ENV
+              valueFrom: {secretKeyRef: {name: DEPLOY_ENV, key: latest}}
+            - name: DATABASE_URL
+              valueFrom: {secretKeyRef: {name: DATABASE_URL, key: latest}}
+            - name: REDIS_URL
+              valueFrom: {secretKeyRef: {name: REDIS_URL, key: latest}}
+            - name: AUTH_SECRET
+              valueFrom: {secretKeyRef: {name: AUTH_SECRET, key: latest}}
+            - name: EMAIL_PROVIDER
+              valueFrom: {secretKeyRef: {name: EMAIL_PROVIDER, key: latest}}
+            - name: RESEND_API_KEY
+              valueFrom: {secretKeyRef: {name: RESEND_API_KEY, key: latest}}
+            - name: EMAIL_FROM
+              valueFrom: {secretKeyRef: {name: EMAIL_FROM, key: latest}}
+            - name: AUTH_REQUIRE_EMAIL_VERIFICATION
+              valueFrom: {secretKeyRef: {name: AUTH_REQUIRE_EMAIL_VERIFICATION, key: latest}}
+            - name: GOOGLE_CLIENT_ID
+              valueFrom: {secretKeyRef: {name: GOOGLE_CLIENT_ID, key: latest}}
+            - name: GOOGLE_CLIENT_SECRET
+              valueFrom: {secretKeyRef: {name: GOOGLE_CLIENT_SECRET, key: latest}}
+            - name: GOOGLE_OAUTH_REDIRECT_URL
+              valueFrom: {secretKeyRef: {name: GOOGLE_OAUTH_REDIRECT_URL, key: latest}}
+            - name: INTERNAL_SERVICE_TOKEN
+              valueFrom: {secretKeyRef: {name: INTERNAL_SERVICE_TOKEN, key: latest}}
+            - name: AI_PROVIDER
+              valueFrom: {secretKeyRef: {name: AI_PROVIDER, key: latest}}
+            - name: MOCK_AI
+              valueFrom: {secretKeyRef: {name: MOCK_AI, key: latest}}
+            - name: MOCK_TELEPHONY
+              valueFrom: {secretKeyRef: {name: MOCK_TELEPHONY, key: latest}}
+            - name: DEMO_MODE
+              valueFrom: {secretKeyRef: {name: DEMO_MODE, key: latest}}
+            - name: GEMINI_API_KEY
+              valueFrom: {secretKeyRef: {name: GEMINI_API_KEY, key: latest}}
+            - name: GEMINI_TEXT_MODEL
+              valueFrom: {secretKeyRef: {name: GEMINI_TEXT_MODEL, key: latest}}
+            - name: STORAGE_PROVIDER
+              valueFrom: {secretKeyRef: {name: STORAGE_PROVIDER, key: latest}}
+            - name: GCS_PROJECT_ID
+              valueFrom: {secretKeyRef: {name: GCS_PROJECT_ID, key: latest}}
+            - name: OBJECT_STORAGE_BUCKET
+              valueFrom: {secretKeyRef: {name: OBJECT_STORAGE_BUCKET, key: latest}}
+            - name: TELEPHONY_PROVIDER
+              valueFrom: {secretKeyRef: {name: TELEPHONY_PROVIDER, key: latest}}
+            - name: VOICELINK_ENABLED
+              valueFrom: {secretKeyRef: {name: VOICELINK_ENABLED, key: latest}}
+            - name: VOICELINK_CALLING_ENABLED
+              valueFrom: {secretKeyRef: {name: VOICELINK_CALLING_ENABLED, key: latest}}
+            - name: VOICELINK_USERNAME
+              valueFrom: {secretKeyRef: {name: VOICELINK_USERNAME, key: latest}}
+            - name: VOICELINK_PASSWORD
+              valueFrom: {secretKeyRef: {name: VOICELINK_PASSWORD, key: latest}}
+            - name: VOICELINK_CALLBACK_SECRET
+              valueFrom: {secretKeyRef: {name: VOICELINK_CALLBACK_SECRET, key: latest}}
+            - name: VOICELINK_PUBLIC_API_URL
+              valueFrom: {secretKeyRef: {name: VOICELINK_PUBLIC_API_URL, key: latest}}
+            - name: VOICELINK_PUBLIC_VOICE_URL
+              valueFrom: {secretKeyRef: {name: VOICELINK_PUBLIC_VOICE_URL, key: latest}}
+            - name: API_BASE_URL
+              valueFrom: {secretKeyRef: {name: API_BASE_URL, key: latest}}
+            # The API performs the outbound-call readiness check against the
+            # separately deployed voice runtime. Without this reference the
+            # application falls back to localhost:4100, which is not the
+            # voice-runtime container in Cloud Run.
+            - name: VOICE_RUNTIME_URL
+              valueFrom: {secretKeyRef: {name: VOICE_RUNTIME_URL, key: latest}}
+            - name: PUBLIC_APP_URL
+              valueFrom: {secretKeyRef: {name: PUBLIC_APP_URL, key: latest}}
+            - name: CORS_ORIGINS
+              valueFrom: {secretKeyRef: {name: CORS_ORIGINS, key: latest}}
+            - name: DEFAULT_ORG_MAX_CONCURRENT_CALLS
+              valueFrom: {secretKeyRef: {name: DEFAULT_ORG_MAX_CONCURRENT_CALLS, key: latest}}
+            - name: CASHFREE_APP_ID
+              valueFrom: {secretKeyRef: {name: CASHFREE_APP_ID, key: latest}}
+            - name: CASHFREE_SECRET_KEY
+              valueFrom: {secretKeyRef: {name: CASHFREE_SECRET_KEY, key: latest}}
+            - name: CASHFREE_API_VERSION
+              valueFrom: {secretKeyRef: {name: CASHFREE_API_VERSION, key: latest}}
+            - name: CASHFREE_ENV
+              valueFrom: {secretKeyRef: {name: CASHFREE_ENV, key: latest}}
+            - name: CASHFREE_RETURN_URL
+              valueFrom: {secretKeyRef: {name: CASHFREE_RETURN_URL, key: latest}}
+            - name: CASHFREE_AUTH_AMOUNT_INR
+              valueFrom: {secretKeyRef: {name: CASHFREE_AUTH_AMOUNT_INR, key: latest}}
+            - name: CASHFREE_ONBOARDING_ORGANIZATION_IDS
+              valueFrom: {secretKeyRef: {name: CASHFREE_ONBOARDING_ORGANIZATION_IDS, key: latest}}
+          resources:
+            limits:
+              cpu: "1"
+              memory: 1Gi

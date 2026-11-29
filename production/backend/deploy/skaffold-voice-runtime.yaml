@@ -1,0 +1,21 @@
+apiVersion: skaffold/v4beta11
+kind: Config
+metadata:
+  name: sonrat-voice-runtime
+build:
+  artifacts:
+    - image: asia-south1-docker.pkg.dev/sonrat-qa/sonrat-qa/sonrat-voice-runtime
+      context: .
+      docker:
+        dockerfile: voice-runtime/Dockerfile
+deploy:
+  cloudrun: {}
+profiles:
+  - name: sonrat-voice-runtime-qa
+    manifests:
+      rawYaml:
+        - cloudrun/qa/voice-runtime.yaml
+  - name: sonrat-voice-runtime-production
+    manifests:
+      rawYaml:
+        - cloudrun/production/voice-runtime.yaml

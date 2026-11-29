@@ -1,0 +1,84 @@
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: sonrat-worker
+  annotations:
+    # scripts/gcp-env.sh up qa temporarily restores one pull worker.
+    run.googleapis.com/minScale: "0"
+spec:
+  template:
+    metadata:
+      annotations:
+        run.googleapis.com/vpc-access-connector: projects/sonrat-qa/locations/asia-south1/connectors/sonrat-qa-connector
+        run.googleapis.com/vpc-access-egress: private-ranges-only
+        # Pull subscriptions and outbox timers run outside HTTP requests.
+        run.googleapis.com/cpu-throttling: "false"
+        autoscaling.knative.dev/maxScale: "10"
+    spec:
+      serviceAccountName: sonrat-qa-runtime@sonrat-qa.iam.gserviceaccount.com
+      containerConcurrency: 1
+      timeoutSeconds: 3600
+      containers:
+        - name: worker
+          image: asia-south1-docker.pkg.dev/sonrat-qa/sonrat-qa/sonrat-worker
+          env:
+            - name: QUEUE_MODE
+              value: pubsub
+            - name: GCP_PROJECT_ID
+              value: sonrat-qa
+            - name: PUBSUB_JOBS_TOPIC
+              value: sonrat-jobs
+            - name: PUBSUB_WORKER_SUBSCRIPTION
+              value: sonrat-worker
+            - name: NODE_ENV
+              valueFrom:
+                secretKeyRef: {name: NODE_ENV, key: latest}
+            - name: DEPLOY_ENV
+              valueFrom:
+                secretKeyRef: {name: DEPLOY_ENV, key: latest}
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef: {name: DATABASE_URL, key: latest}
+            - name: REDIS_URL
+              valueFrom:
+                secretKeyRef: {name: REDIS_URL, key: latest}
+            - name: AUTH_SECRET
+              valueFrom:
+                secretKeyRef: {name: AUTH_SECRET, key: latest}
+            - name: API_INTERNAL_BASE_URL
+              valueFrom:
+                secretKeyRef: {name: API_INTERNAL_BASE_URL, key: latest}
+            - name: API_BASE_URL
+              valueFrom:
+                secretKeyRef: {name: API_BASE_URL, key: latest}
+            - name: VOICE_RUNTIME_URL
+              valueFrom:
+                secretKeyRef: {name: VOICE_RUNTIME_URL, key: latest}
+            - name: INTERNAL_SERVICE_TOKEN
+              valueFrom:
+                secretKeyRef: {name: INTERNAL_SERVICE_TOKEN, key: latest}
+            - name: AI_PROVIDER
+              valueFrom:
+                secretKeyRef: {name: AI_PROVIDER, key: latest}
+            - name: MOCK_AI
+              valueFrom:
+                secretKeyRef: {name: MOCK_AI, key: latest}
+            - name: MOCK_TELEPHONY
+              valueFrom:
+                secretKeyRef: {name: MOCK_TELEPHONY, key: latest}
+            - name: DEMO_MODE
+              valueFrom:
+                secretKeyRef: {name: DEMO_MODE, key: latest}
+            - name: GEMINI_API_KEY
+              valueFrom:
+                secretKeyRef: {name: GEMINI_API_KEY, key: latest}
+            - name: WHATSAPP_GRAPH_API_VERSION
+              valueFrom:
+                secretKeyRef: {name: WHATSAPP_GRAPH_API_VERSION, key: latest}
+            - name: CORS_ORIGINS
+              valueFrom:
+                secretKeyRef: {name: CORS_ORIGINS, key: latest}
+          resources:
+            limits:
+              cpu: "2"
+              memory: 1Gi

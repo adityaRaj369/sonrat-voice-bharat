@@ -1,0 +1,21 @@
+options:
+  logging: CLOUD_LOGGING_ONLY
+  dynamicSubstitutions: true
+substitutions:
+  _TAG: api-followup-${BUILD_ID}
+steps:
+  - id: build-api
+    name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -f
+      - api/Dockerfile
+      - -t
+      - asia-south1-docker.pkg.dev/$PROJECT_ID/sonrat-qa/sonrat-api:${_TAG}
+      - .
+  - id: push-api
+    name: gcr.io/cloud-builders/docker
+    args:
+      - push
+      - asia-south1-docker.pkg.dev/$PROJECT_ID/sonrat-qa/sonrat-api:${_TAG}
+timeout: 2400s

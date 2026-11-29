@@ -1,0 +1,12 @@
+[
+  {
+    "name": "sonrat_voice_slow_opening",
+    "description": "VoiceLink first audio exceeded one second after media start",
+    "filter": "resource.type=\"cloud_run_revision\" resource.labels.service_name=\"sonrat-voice-runtime\" jsonPayload.msg=\"VoiceLink first audio sent\" jsonPayload.firstAudioMs>1000"
+  },
+  {
+    "name": "sonrat_voice_startup_failure",
+    "description": "VoiceLink bootstrap rejected or live AI closed unexpectedly",
+    "filter": "resource.type=\"cloud_run_revision\" resource.labels.service_name=\"sonrat-voice-runtime\" (jsonPayload.msg=\"VoiceLink stream rejected\" OR (jsonPayload.msg=\"AI provider closed the session\" AND jsonPayload.reason!=\"client_close\"))"
+  }
+]

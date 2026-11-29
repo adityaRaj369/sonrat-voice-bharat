@@ -1,0 +1,24 @@
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: sonrat-voice-runtime
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/minScale: "1"
+        autoscaling.knative.dev/maxScale: "100"
+    spec:
+      containerConcurrency: 1
+      timeoutSeconds: 3600
+      sessionAffinity: true
+      containers:
+        - name: voice-runtime
+          image: asia-south1-docker.pkg.dev/sonrat-qa/sonrat-qa/sonrat-voice-runtime
+          ports:
+            - name: http1
+              containerPort: 4100
+          resources:
+            limits:
+              cpu: "2"
+              memory: 1Gi

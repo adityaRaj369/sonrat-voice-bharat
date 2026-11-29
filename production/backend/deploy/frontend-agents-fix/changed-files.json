@@ -1,0 +1,12 @@
+[
+  "web/src/hooks/use-agents.ts",
+  "web/src/lib/agent-capabilities.ts",
+  "web/src/views/agents/components/AgentConfigurationForm.tsx",
+  "web/src/views/agents/components/AgentNewDeleteModal.tsx",
+  "web/src/views/agents/components/AgentNewTable.tsx",
+  "web/src/views/agents/components/form/StepIdentity.tsx",
+  "web/src/views/agents/components/form/StepKnowledgeTools.tsx",
+  "web/src/views/agents/components/form/StepReview.tsx",
+  "web/src/views/agents/components/form/agent-form-defaults.ts",
+  "web/src/views/agents/hooks/useAgentNewData.ts"
+]

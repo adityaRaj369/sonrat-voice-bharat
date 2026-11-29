@@ -1,0 +1,11 @@
+apiVersion: deploy.cloud.google.com/v1
+kind: DeliveryPipeline
+metadata:
+  name: sonrat-worker-pipeline
+description: Sonrat worker QA to production delivery pipeline
+serialPipeline:
+  stages:
+  - targetId: sonrat-worker-qa
+    profiles: [sonrat-worker-qa]
+  - targetId: sonrat-worker-production
+    profiles: [sonrat-worker-production]

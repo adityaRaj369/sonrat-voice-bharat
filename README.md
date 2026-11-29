@@ -21,6 +21,15 @@ Open http://localhost:3000. No API keys, accounts, cloud services or `.env` file
 
 This repository is intentionally a self-contained hackathon prototype. It does not contain production credentials or connect to Sonrat’s disabled GCP infrastructure.
 
+## Full Sonrat source
+
+The complete sanitized application source is included for review under:
+
+- `production/backend` - API, voice runtime, worker, database, shared contracts and deployment source.
+- `production/client` - Next.js dashboard and frontend packages.
+
+The root Docker Compose command intentionally starts the deterministic hackathon demo so judges can run it without external accounts or secret keys. The production source remains available for architecture review and future deployment; its provider integrations require the appropriate runtime secrets and are not enabled by the root demo.
+
 ## Submission materials
 
 - [Demo script](docs/DEMO_SCRIPT.md)

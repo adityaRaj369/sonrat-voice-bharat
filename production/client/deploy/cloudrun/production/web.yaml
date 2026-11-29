@@ -1,0 +1,32 @@
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: sonrat-web
+spec:
+  template:
+    metadata:
+      annotations:
+        # The web frontend is request-bound and must not burn idle budget.
+        autoscaling.knative.dev/minScale: "0"
+        autoscaling.knative.dev/maxScale: "20"
+    spec:
+      serviceAccountName: sonrat-prod-runtime@sonrat-prod.iam.gserviceaccount.com
+      containerConcurrency: 80
+      timeoutSeconds: 300
+      containers:
+        - name: web
+          image: asia-south1-docker.pkg.dev/sonrat-qa/sonrat-qa/sonrat-web
+          env:
+            - name: DEPLOY_ENV
+              valueFrom: {secretKeyRef: {name: DEPLOY_ENV, key: latest}}
+            - name: API_BASE_URL
+              valueFrom: {secretKeyRef: {name: API_BASE_URL, key: latest}}
+            - name: NEXT_PUBLIC_API_URL
+              valueFrom: {secretKeyRef: {name: API_BASE_URL, key: latest}}
+          ports:
+            - name: http1
+              containerPort: 3000
+          resources:
+            limits:
+              cpu: "2"
+              memory: 1Gi

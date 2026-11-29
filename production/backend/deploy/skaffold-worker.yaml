@@ -1,0 +1,21 @@
+apiVersion: skaffold/v4beta11
+kind: Config
+metadata:
+  name: sonrat-worker
+build:
+  artifacts:
+    - image: asia-south1-docker.pkg.dev/sonrat-qa/sonrat-qa/sonrat-worker
+      context: .
+      docker:
+        dockerfile: worker/Dockerfile
+deploy:
+  cloudrun: {}
+profiles:
+  - name: sonrat-worker-qa
+    manifests:
+      rawYaml:
+        - cloudrun/qa/worker.yaml
+  - name: sonrat-worker-production
+    manifests:
+      rawYaml:
+        - cloudrun/production/worker.yaml

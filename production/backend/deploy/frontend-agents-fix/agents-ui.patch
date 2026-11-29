@@ -1,0 +1,321 @@
+--- a/web/src/hooks/use-agents.ts
++++ b/web/src/hooks/use-agents.ts
+@@ -1,6 +1,7 @@
+ "use client";
+
+ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
++import { useAuth } from "./use-auth";
+ import { agentsApi, type AgentSection } from "@/services/api/agents";
+
+ export const agentKeys = {
+@@ -11,9 +12,11 @@
+ };
+
+ export function useAgents(params?: { cursor?: string; limit?: number; search?: string }) {
++  const { data: auth } = useAuth();
+   return useQuery({
+-    queryKey: agentKeys.list(params),
++    queryKey: [...agentKeys.list(params), auth?.organization?.id],
+     queryFn: () => agentsApi.list(params),
++    enabled: Boolean(auth?.organization?.id),
+   });
+ }
+
+--- /dev/null
++++ b/web/src/lib/agent-capabilities.ts
+@@ -0,0 +1,7 @@
++import type { Agent } from "./types";
++export function agentPurposes(agent: Agent): string[] {
++  const general = agent.draftConfig?.general as { purpose?: unknown; purposes?: unknown } | undefined;
++  if (Array.isArray(general?.purposes)) return general.purposes.filter((value): value is string => typeof value === "string");
++  return [String(general?.purpose ?? agent.draftConfig?.purpose ?? "sales")];
++}
++export const agentPurposeLabel = (agent: Agent) => agentPurposes(agent).join(", ");
+--- a/web/src/views/agents/components/AgentConfigurationForm.tsx
++++ b/web/src/views/agents/components/AgentConfigurationForm.tsx
+@@ -55,6 +55,7 @@
+     result.languages.supportedLanguages.unshift(result.languages.defaultLanguage);
+   }
+   result.voice.language = result.languages.defaultLanguage;
++  result.general.purposes ??= [result.general.purpose];
+
+   return result;
+ }
+@@ -173,6 +174,17 @@
+       }
+     }
+
++    if (currentAgent && dirty) {
++      try {
++        setBusy(true);
++        currentAgent = await agentsApi.saveDraft(currentAgent.id, config, currentAgent.updatedAt);
++        setSaved(currentAgent);
++      } catch (err) {
++        setGlobalError(err instanceof Error ? err.message : "Save the draft before uploading");
++        setBusy(false);
++        return;
++      }
++    }
+     setIsUploading(true);
+     setGlobalError(null);
+     try {
+@@ -196,6 +208,10 @@
+     setBusy(true);
+     setGlobalError(null);
+     try {
++      if (dirty) {
++        const persisted = await agentsApi.saveDraft(saved.id, config, saved.updatedAt);
++        setSaved(persisted);
++      }
+       await agentsApi.removeKnowledgeDocument(saved.id, documentId);
+       const refreshed = await agentsApi.get(saved.id);
+       setSaved(refreshed);
+@@ -325,6 +341,7 @@
+           <fieldset disabled={busy || isReadOnly} className="min-w-0 pb-2">
+             {currentStep === 0 && (
+               <StepIdentity
++                  agentId={saved?.id}
+                 config={config}
+                 onChange={handleConfigChange}
+                 errors={fieldErrors}
+--- a/web/src/views/agents/components/AgentNewDeleteModal.tsx
++++ b/web/src/views/agents/components/AgentNewDeleteModal.tsx
+@@ -1,4 +1,5 @@
+ "use client";
++import { agentPurposes, agentPurposeLabel } from "@/lib/agent-capabilities";
+
+ import React, { memo, useEffect } from "react";
+ import { createPortal } from "react-dom";
+@@ -42,7 +43,7 @@
+
+   const summaryFields = [
+     { label: "Agent Name", value: row.name || "—" },
+-    { label: "Purpose", value: String(row.draftConfig?.purpose || "sales") },
++    { label: "Purpose", value: agentPurposeLabel(row) },
+     { label: "Company", value: String((row.draftConfig as any)?.company?.companyName || "—") },
+     { label: "Status", value: row.status || "DRAFT" },
+   ];
+--- a/web/src/views/agents/components/AgentNewTable.tsx
++++ b/web/src/views/agents/components/AgentNewTable.tsx
+@@ -1,4 +1,5 @@
+ "use client";
++import { agentPurposes, agentPurposeLabel } from "@/lib/agent-capabilities";
+
+ import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+ import { createPortal } from "react-dom";
+@@ -220,7 +221,7 @@
+         width: "100px",
+         sortable: true,
+         renderCell: (row) => {
+-          const purpose = String(row.draftConfig?.purpose || "sales");
++          const purpose = agentPurposeLabel(row);
+           return (
+             <span className="inline-flex items-center rounded-md bg-muted/60 px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-wider text-muted-foreground">
+               {purpose}
+@@ -394,7 +395,7 @@
+               <div>
+                 <span className="text-muted-foreground block text-[10px] uppercase font-bold">Purpose</span>
+                 <span className="font-semibold text-foreground capitalize">
+-                  {String(hoverCard.row.draftConfig?.purpose || "sales")}
++                  {agentPurposeLabel(hoverCard.row)}
+                 </span>
+               </div>
+               <div>
+--- a/web/src/views/agents/components/form/StepIdentity.tsx
++++ b/web/src/views/agents/components/form/StepIdentity.tsx
+@@ -7,24 +7,34 @@
+ import { Textarea } from "@/components/ui/textarea";
+ import type { AgentConfig } from "@sonrat/shared";
+ import { defaultToolsForPurpose } from "@sonrat/shared";
++import { useAgents } from "@/hooks/use-agents";
+ import { PURPOSE_OPTIONS, type AgentPurposeKey } from "./agent-form-defaults";
+
+ interface StepIdentityProps {
+   config: AgentConfig;
+   onChange: (next: AgentConfig) => void;
+   errors: Record<string, string>;
++  agentId?: string;
+ }
+
+-export function StepIdentity({ config, onChange, errors }: StepIdentityProps) {
++export function StepIdentity({ config, onChange, errors, agentId }: StepIdentityProps) {
++  const { data: directory } = useAgents({ limit: 100 });
++  const selectedPurposes = config.general.purposes ?? [config.general.purpose];
++  const routing = config.general.routing ?? { enabled: false, agentIds: [], description: "", maxHandoffs: 5 };
++  const candidates = (directory?.items ?? []).filter(agent => agent.id !== agentId && agent.status === "PUBLISHED" && agent.activeVersionId);
++
+   const handlePurposeSelect = (purpose: AgentPurposeKey) => {
+     const selected = PURPOSE_OPTIONS.find((p) => p.key === purpose);
+-    const newTools = defaultToolsForPurpose(purpose);
++    const purposes = selectedPurposes.includes(purpose) ? selectedPurposes.filter(value => value !== purpose) : [...selectedPurposes, purpose];
++    if (!purposes.length) return;
++    const newTools = [...new Set(purposes.flatMap(defaultToolsForPurpose))];
+
+     onChange({
+       ...config,
+       general: {
+         ...config.general,
+-        purpose,
++        purpose: purposes[0]!,
++        purposes,
+         role: config.general.role === "Company representative" && selected ? selected.recommendedRole : config.general.role,
+       },
+       sales: {
+@@ -56,21 +66,22 @@
+       <div className="space-y-3">
+         <div className="flex items-center justify-between">
+           <label className="text-[13px] font-medium text-foreground/85">
+-            Primary Mission & Capability
++            Agent Capabilities
+           </label>
+           <span className="hidden text-xs text-slate-600 dark:text-slate-300 sm:block">
+-            Select the primary operational model
++            Select one or more capabilities
+           </span>
+         </div>
+         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+           {PURPOSE_OPTIONS.map((opt) => {
+-            const isSelected = config.general.purpose === opt.key;
++            const isSelected = selectedPurposes.includes(opt.key);
+             const Icon = opt.icon;
+
+             return (
+               <button
+                 key={opt.key}
+                 type="button"
++                aria-pressed={isSelected}
+                 onClick={() => handlePurposeSelect(opt.key)}
+                 className={cn(
+                   "group relative flex min-h-[164px] w-full flex-col justify-between rounded-xl border p-4 text-left transition-colors cursor-pointer focus-ring",
+@@ -122,6 +133,24 @@
+         </div>
+       </div>
+
++      <section className="space-y-3 rounded-xl border border-border p-5">
++        <label className="flex gap-2 items-center text-sm font-medium">
++          <input type="checkbox" checked={routing.enabled} onChange={event => onChange({ ...config, general: { ...config.general, routing: { ...routing, enabled: event.target.checked } } })} />
++          Route requests to specialist agents
++        </label>
++        <p className="text-xs text-muted-foreground">Select published agents from your organisation. The assistant preserves the caller's language and conversation when switching specialists.</p>
++        {routing.enabled && <>
++          {candidates.length === 0 && <p className="text-sm">Publish another agent to enable routing.</p>}
++          {candidates.map(agent => <label key={agent.id} className="flex gap-2 items-center text-sm">
++            <input type="checkbox" checked={routing.agentIds.includes(agent.id)} onChange={event => onChange({ ...config, general: { ...config.general, routing: { ...routing, agentIds: event.target.checked ? [...routing.agentIds, agent.id] : routing.agentIds.filter(id => id !== agent.id) } } })} />
++            {agent.name}
++          </label>)}
++          <label className="block text-sm">Specialist expertise
++            <Textarea value={routing.description} maxLength={500} placeholder="For example: billing complaints and refunds" onChange={event => onChange({ ...config, general: { ...config.general, routing: { ...routing, description: event.target.value } } })} />
++          </label>
++        </>}
++      </section>
++
+       {/* Agent Basics Section */}
+       <div className="space-y-5 rounded-xl border border-border bg-card p-5 shadow-xs sm:p-6">
+         <h3 className="text-base font-semibold text-foreground flex items-center gap-2">
+--- a/web/src/views/agents/components/form/StepKnowledgeTools.tsx
++++ b/web/src/views/agents/components/form/StepKnowledgeTools.tsx
+@@ -38,7 +38,7 @@
+   isUploading,
+ }: StepKnowledgeToolsProps) {
+   const [activeTab, setActiveTab] = useState<"tools" | "faqs" | "questions" | "docs" | "products">("tools");
+-  const allowedTools = new Set(defaultToolsForPurpose(config.general.purpose));
++  const allowedTools = new Set((config.general.purposes ?? [config.general.purpose]).flatMap(defaultToolsForPurpose));
+   const visibleToolCapabilities = TOOL_CAPABILITIES.filter((tool) =>
+     allowedTools.has(tool.name),
+   );
+--- a/web/src/views/agents/components/form/StepReview.tsx
++++ b/web/src/views/agents/components/form/StepReview.tsx
+@@ -163,7 +163,7 @@
+           <div className="space-y-1">
+             <span className="text-[12px] font-medium text-muted-foreground block">Operational Purpose</span>
+             <span className="inline-flex items-center rounded-md bg-primary/10 px-2.5 py-0.5 font-medium text-primary text-xs">
+-              {purposeMeta?.title || config.general.purpose}
++              {(config.general.purposes ?? [config.general.purpose]).map(purpose => PURPOSE_OPTIONS.find(option => option.key === purpose)?.title ?? purpose).join(", ")}
+             </span>
+           </div>
+
+--- a/web/src/views/agents/components/form/agent-form-defaults.ts
++++ b/web/src/views/agents/components/form/agent-form-defaults.ts
+@@ -137,6 +137,7 @@
+ }
+
+ export const AVAILABLE_LANGUAGES: LanguageOption[] = [
++  { code: "bho", name: "Bhojpuri", native: "भोजपुरी", region: "India" },
+   { code: "en", name: "English", native: "English", region: "Global" },
+   { code: "hi", name: "Hindi", native: "हिन्दी", region: "India" },
+   { code: "es", name: "Spanish", native: "Español", region: "Global" },
+--- a/web/src/views/agents/hooks/useAgentNewData.ts
++++ b/web/src/views/agents/hooks/useAgentNewData.ts
+@@ -1,7 +1,9 @@
+ "use client";
++import { agentPurposes, agentPurposeLabel } from "@/lib/agent-capabilities";
+
+ import { useCallback, useEffect, useMemo, useState } from "react";
+ import { useQuery, useQueryClient } from "@tanstack/react-query";
++import { useAuth } from "@/hooks/use-auth";
+ import { agentsApi, type AgentSection } from "@/services/api/agents";
+ import { useAppDispatch } from "@/store/hooks";
+ import { cacheEntities } from "@/store/slices/dataCacheSlice";
+@@ -17,6 +19,7 @@
+   notify?: (type: "success" | "error" | "info", msg: string) => void,
+ ) {
+   const queryClient = useQueryClient();
++  const { data: auth } = useAuth();
+   const dispatch = useAppDispatch();
+
+   const [queryName, setQueryName] = useState("");
+@@ -40,17 +43,26 @@
+   const [deleting, setDeleting] = useState(false);
+
+   const queryKey = useMemo(
+-    () => ["agent-new-list", appliedFilters.name],
+-    [appliedFilters.name],
++    () => ["agents", "module-list", auth?.organization?.id, appliedFilters.name],
++    [auth?.organization?.id, appliedFilters.name],
+   );
+
+   const { data, isLoading, isFetching, refetch } = useQuery({
+     queryKey,
+-    queryFn: () =>
+-      agentsApi.list({
+-        search: appliedFilters.name || undefined,
+-        limit: 100,
+-      }),
++    queryFn: async () => {
++      const items: Agent[] = [];
++      let cursor: string | undefined;
++      const seen = new Set<string>();
++      do {
++        const result = await agentsApi.list({ search: appliedFilters.name || undefined, limit: 100, cursor });
++        items.push(...result.items);
++        cursor = result.hasMore ? result.nextCursor ?? undefined : undefined;
++        if (cursor && seen.has(cursor)) throw new Error("Agent pagination returned a repeated cursor");
++        if (cursor) seen.add(cursor);
++      } while (cursor);
++      return { items };
++    },
++    enabled: Boolean(auth?.organization?.id),
+     staleTime: 1000 * 30,
+   });
+
+@@ -78,8 +90,7 @@
+
+     if (appliedFilters.purpose) {
+       result = result.filter((row) => {
+-        const purpose = String(row.draftConfig?.purpose || "sales").toLowerCase();
+-        return purpose === appliedFilters.purpose.toLowerCase();
++        return agentPurposes(row).some(purpose => purpose.toLowerCase() === appliedFilters.purpose.toLowerCase());
+       });
+     }
+
+@@ -90,8 +101,8 @@
+         let bVal: any = b[key as keyof Agent];
+
+         if (key === "purpose") {
+-          aVal = String(a.draftConfig?.purpose || "sales");
+-          bVal = String(b.draftConfig?.purpose || "sales");
++          aVal = agentPurposeLabel(a);
++          bVal = agentPurposeLabel(b);
+         } else if (key === "company") {
+           aVal = String((a.draftConfig as any)?.company?.companyName || "");
+           bVal = String((b.draftConfig as any)?.company?.companyName || "");

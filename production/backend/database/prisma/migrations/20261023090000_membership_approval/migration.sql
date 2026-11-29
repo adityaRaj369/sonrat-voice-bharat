@@ -1,0 +1,2 @@
+ALTER TABLE "OrganizationMember"
+ADD COLUMN IF NOT EXISTS "isApproved" BOOLEAN NOT NULL DEFAULT true;

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Sonrat</string>
+    <string name="title_activity_main">Sonrat</string>
+    <string name="package_name">com.sonrat.app</string>
+    <string name="custom_url_scheme">com.sonrat.app</string>
+</resources>

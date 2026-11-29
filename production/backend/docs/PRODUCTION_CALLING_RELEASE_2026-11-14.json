@@ -1,0 +1,89 @@
+{
+  "project": "sonrat-prod",
+  "region": "asia-south1",
+  "date": "2026-11-14",
+  "services": {
+    "api": {
+      "revision": "sonrat-api-stable-20261114",
+      "digest": "sha256:b410e2ee52cb438d0abf9e18285225903e3ed9cc639ca71873665b15c7a2593b",
+      "build": "34c67de7-8a9e-4c10-b105-d7eb9c07c5a8"
+    },
+    "worker": {
+      "revision": "sonrat-worker-stable-20261114",
+      "digest": "sha256:c9028e49bbb818973c215e221cc4180507b141dd28c32e9d1fc17b98ab8b83a9",
+      "build": "34c67de7-8a9e-4c10-b105-d7eb9c07c5a8"
+    },
+    "voice": {
+      "revision": "sonrat-voice-runtime-stable-lang-1114",
+      "digest": "sha256:85c2af615a197e7d6657bbb1c9c6057b52e6fe27ef6e4d53d091ab190548b0c2",
+      "build": "f23c2c0c-2a65-4a4c-a328-c00138fb9eae"
+    }
+  },
+  "verification": {
+    "trafficPercentEach": 100,
+    "minimumInstancesEach": 1,
+    "continuousCpuEach": true,
+    "ciTests": 175,
+    "stagedMediaFirstSpeechMs": [
+      102,
+      72,
+      68
+    ],
+    "liveLanguageFirstSpeechMs": {
+      "en": 101,
+      "hi": 70
+    },
+    "liveLanguageAssistantTurnsEach": 2,
+    "isolatedDatabaseToolChecks": [
+      "ticket creation and idempotency",
+      "order consent required",
+      "order confirmation persisted",
+      "order cancellation restored stock",
+      "interested outcome persisted",
+      "not-interested outcome persisted",
+      "callback outcome persisted"
+    ],
+    "apiReady": 200,
+    "voiceReady": 200,
+    "signedProviderPing": "PASS",
+    "unauthenticatedSessionControls": 401,
+    "productionMediaFirstSpeechMs": {
+      "inbound": 67,
+      "inbound_reversed": 68,
+      "outbound": 75
+    },
+    "productionRecordingSizesBytes": [
+      454722,
+      338406
+    ],
+    "productionWorkerJobCompletion": "PASS",
+    "deploymentConfigurationGuard": "PASS locally; included in subsequent CI builds"
+  },
+  "languages": [
+    "en",
+    "hi",
+    "bho",
+    "kn",
+    "ta",
+    "bn"
+  ],
+  "gitSync": {
+    "workingTreeUpdated": true,
+    "committed": false,
+    "connectorRepositoryAccess": "404"
+  },
+  "limits": [
+    "Physical handset pickup timing requires a PSTN call test. Synthetic media timing begins at the carrier media start event.",
+    "Third-party outages cannot be ruled out.",
+    "VoiceLink live human transfer remains unsupported by the current integration."
+  ],
+  "monitoring": {
+    "policy": "projects/sonrat-prod/alertPolicies/9114085854507124723",
+    "enabled": true,
+    "notificationChannels": 0,
+    "metrics": [
+      "sonrat_voice_slow_opening",
+      "sonrat_voice_startup_failure"
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+apiVersion: deploy.cloud.google.com/v1
+kind: DeliveryPipeline
+metadata:
+  name: sonrat-voice-runtime-pipeline
+description: Sonrat voice runtime QA to production delivery pipeline
+serialPipeline:
+  stages:
+  - targetId: sonrat-voice-runtime-qa
+    profiles: [sonrat-voice-runtime-qa]
+  - targetId: sonrat-voice-runtime-production
+    profiles: [sonrat-voice-runtime-production]

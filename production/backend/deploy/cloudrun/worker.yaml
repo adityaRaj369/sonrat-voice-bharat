@@ -1,0 +1,25 @@
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: sonrat-worker
+  annotations:
+    # Keep only the revisions receiving traffic warm. Revision-level minimums
+    # leave retired queue consumers alive during and after deployments.
+    run.googleapis.com/minScale: "1"
+spec:
+  template:
+    metadata:
+      annotations:
+        # Pull subscriptions and outbox timers run outside HTTP requests.
+        run.googleapis.com/cpu-throttling: "false"
+        autoscaling.knative.dev/maxScale: "50"
+    spec:
+      containerConcurrency: 1
+      timeoutSeconds: 3600
+      containers:
+        - name: worker
+          image: asia-south1-docker.pkg.dev/sonrat-qa/sonrat-qa/sonrat-worker
+          resources:
+            limits:
+              cpu: "2"
+              memory: 1Gi

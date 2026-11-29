@@ -1,0 +1,17 @@
+apiVersion: deploy.cloud.google.com/v1
+kind: Target
+metadata:
+  name: sonrat-voice-runtime-qa
+description: Sonrat voice runtime QA Cloud Run target
+requireApproval: false
+run:
+  location: projects/sonrat-qa/locations/asia-south1
+---
+apiVersion: deploy.cloud.google.com/v1
+kind: Target
+metadata:
+  name: sonrat-voice-runtime-production
+description: Sonrat voice runtime production Cloud Run target
+requireApproval: true
+run:
+  location: projects/sonrat-prod/locations/asia-south1

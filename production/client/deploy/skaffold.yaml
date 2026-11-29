@@ -1,0 +1,24 @@
+apiVersion: skaffold/v4beta11
+kind: Config
+metadata:
+  name: sonrat-client
+
+build:
+  artifacts:
+    - image: asia-south1-docker.pkg.dev/sonrat-qa/sonrat-qa/sonrat-web
+      context: .
+      docker:
+        dockerfile: web/Dockerfile
+
+deploy:
+  cloudrun: {}
+
+profiles:
+  - name: sonrat-frontend-qa
+    manifests:
+      rawYaml:
+        - cloudrun/qa/web.yaml
+  - name: sonrat-frontend-production
+    manifests:
+      rawYaml:
+        - cloudrun/production/web.yaml
