@@ -1,0 +1,8 @@
+{
+  "name": "sonrat-voice-bharat",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Secret-free voice-first customer support prototype for small Indian businesses",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=20" }
+}

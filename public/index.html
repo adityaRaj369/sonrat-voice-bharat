@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sonrat · Voice Support for Bharat</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar"><div class="brand"><span class="brand-mark">S</span><span>sonrat</span></div><span class="status"><i></i> Demo mode · no keys needed</span></header>
+    <section class="hero"><div><p class="eyebrow">VOICE SUPPORT FOR BHARAT</p><h1>Let every customer<br /><em>be heard.</em></h1><p class="lede">A voice-first support desk for India’s small businesses. Speak naturally in English, Hindi or Hinglish—Sonrat turns the conversation into a clear next step.</p><div class="chips"><button data-lang="en" class="chip active">English</button><button data-lang="hi" class="chip">हिन्दी</button><button data-lang="hinglish" class="chip">Hinglish</button></div><button id="talk" class="talk"><span class="mic">●</span><span id="talkLabel">Tap to speak</span></button><p id="hint" class="hint">Try: “My order is late and I need help.”</p></div><div class="visual"><div class="orb"><div class="orb-inner"><span id="orbIcon">◉</span></div></div><div class="wave"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><p id="voiceState">Ready when you are</p></div></section>
+    <section class="workspace"><div class="conversation"><div class="section-head"><div><p class="eyebrow">LIVE CONVERSATION</p><h2>Customer support</h2></div><span class="secure">● Private demo</span></div><div id="messages" class="messages"><div class="empty"><span>◌</span><p>Your conversation will appear here.</p><small>Tap the microphone and describe a customer issue.</small></div></div><div class="composer"><input id="textInput" placeholder="Or type what the customer said…" /><button id="send">Send</button></div></div><aside class="ticket"><p class="eyebrow">SMART FOLLOW-UP</p><h2>Support ticket</h2><div id="ticketEmpty" class="ticket-empty">A structured ticket is created after the customer speaks.</div><div id="ticketCard" class="ticket-card hidden"><div class="ticket-top"><span id="ticketType">ORDER SUPPORT</span><span class="priority">● Normal</span></div><h3 id="ticketTitle">Order assistance</h3><p id="ticketBody"></p><div class="ticket-row"><span>Next action</span><strong id="ticketAction"></strong></div><div class="ticket-row"><span>Language</span><strong id="ticketLanguage">English</strong></div><button class="assign">Assign to support team →</button></div><div class="impact"><strong>Designed for small teams</strong><span>One conversation → one clear action</span></div></aside></section>
+    <footer><span>Built for India’s billion voices</span><span>Sonrat · Hackathon prototype</span></footer>
+  </main><script src="/app.js"></script>
+</body></html>
